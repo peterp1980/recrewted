@@ -253,6 +253,10 @@ body {
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .board.caps header nav a { letter-spacing: 0.08em; font-size: 0.75rem; }
 }
 
 /* Light CI: surfaces that are dark on recrewted take the page colour; "white" text on them becomes ink.
@@ -267,6 +271,7 @@ body {
   --board-glow: rgb(205 187 158 / 0.28);
 }
 .board.light .night-card {
+  --board-glow: rgb(205 187 158 / 0.28);
   --color-night: #ffffff;
   --color-white: var(--color-ink);
   border: 1px solid color-mix(in oklab, var(--color-ink) 14%, transparent);
