@@ -6,6 +6,13 @@
 @import "@fontsource/lato/400.css";
 @import "@fontsource/lato/700.css";
 @import "@fontsource/lato/900.css";
+@import "@fontsource/jost/200.css";
+@import "@fontsource/jost/300.css";
+@import "@fontsource/jost/400.css";
+@import "@fontsource/dm-sans/400.css";
+@import "@fontsource/dm-sans/500.css";
+@import "@fontsource/dm-sans/700.css";
+@import "@fontsource/prata/400.css";
 
 /*
  * recrewted design tokens (derived from the existing brand on recrewted.de):
@@ -218,3 +225,53 @@ body {
 .board.square *::after {
   border-radius: 0 !important;
 }
+
+/* Highlighted words in board headlines (*word*): accent font in the board colour. */
+.board .font-display em {
+  font-family: var(--font-accent, inherit);
+  font-style: normal;
+  font-weight: 400;
+  color: var(--color-brand-700);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Caps CI: light uppercase headings with wide spacing; navigation and main buttons as small caps labels. */
+.board.caps .font-display {
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.08;
+}
+.board.caps h1.font-display { font-weight: 200; }
+.board.caps header nav a,
+.board.caps [class*="bg-brand-700"]:is(a, button) {
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+
+/* Light CI: surfaces that are dark on recrewted take the page colour; "white" text on them becomes ink.
+   Tailwind colours are variables, so remapping them keeps every opacity step (text-white/80, border-white/15). */
+.board.light {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+.board.light .night-surface {
+  --color-night: var(--color-canvas);
+  --color-white: var(--color-ink);
+  --board-glow: color-mix(in oklab, var(--color-brand-700) 10%, transparent);
+}
+.board.light .night-card {
+  --color-night: #ffffff;
+  --color-white: var(--color-ink);
+  border: 1px solid color-mix(in oklab, var(--color-ink) 14%, transparent);
+}
+/* Real white elements and coloured buttons inside those surfaces keep white. */
+.board.light :is(.night-surface, .night-card) :is(.bg-white, [class*="bg-brand-"], [class*="bg-accent-"]) {
+  --color-white: #ffffff;
+}
+.board.light :is(.night-surface, .night-card) .text-brand-300 { color: var(--color-brand-700); }
+.board.light footer.night-surface { border-top: 1px solid color-mix(in oklab, var(--color-ink) 14%, transparent); }

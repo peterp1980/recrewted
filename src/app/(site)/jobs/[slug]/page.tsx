@@ -113,7 +113,7 @@ export default async function JobPage({ params, searchParams }: Props) {
       {/* Google for Jobs: only when the channel is on for this customer (admin → Kanäle). */}
       {google && home.here && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jobPostingJsonLd(job, home.base)) }} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbJsonLd([{ name: "Jobs", path: "/jobs" }, { name: job.title, path: canonical }], home.base)) }} />
-      <section className="relative -mt-[76px] overflow-hidden bg-night pt-[76px] text-white">
+      <section className="night-surface relative -mt-[76px] overflow-hidden bg-night pt-[76px] text-white">
         <div aria-hidden="true" className="hero-glow absolute inset-0 opacity-70" />
         <div aria-hidden="true" className="grid-lines absolute inset-0" />
         {job.employer?.color && (
@@ -270,7 +270,7 @@ export default async function JobPage({ params, searchParams }: Props) {
       )}
 
       {/* Mobile: apply button always in reach */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-night/95 px-4 py-3 backdrop-blur-xl lg:hidden">
+      <div className="night-surface fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-night/95 px-4 py-3 backdrop-blur-xl lg:hidden">
         <div className="mx-auto flex max-w-6xl items-center gap-3">
           <div className="min-w-0 flex-1 text-white">
             <p className="truncate text-sm font-semibold">{job.title}</p>
@@ -286,7 +286,7 @@ export default async function JobPage({ params, searchParams }: Props) {
 function ApplyBox({ href, job, salary }: { href: string; job: PublicJob; salary: string | null }) {
   const t = getMessages().jobs;
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-night p-6 text-white shadow-xl">
+    <div className="night-card relative overflow-hidden rounded-3xl bg-night p-6 text-white shadow-xl">
       <div aria-hidden="true" className="hero-glow absolute inset-0 opacity-70" />
       <div className="relative flex flex-col gap-4">
         <p className="flex items-center gap-2 text-sm font-semibold text-brand-300"><Smartphone className="h-4 w-4" aria-hidden="true" />In 2 Minuten bewerben</p>

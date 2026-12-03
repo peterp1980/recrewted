@@ -1,6 +1,6 @@
 import { getMessages } from "@/i18n";
 import { CATEGORIES } from "@/lib/briefing/schema";
-import { BODY_FONTS, HEADING_FONTS, parseCi } from "@/lib/boards/ci";
+import { ACCENT_FONTS, BODY_FONTS, HEADING_FONTS, parseCi } from "@/lib/boards/ci";
 
 const field = "rounded-lg border border-neutral-300 px-3 py-2";
 type Values = {
@@ -34,15 +34,24 @@ export function BoardFields({ v = {}, orgs }: { v?: Values; orgs: { id: string; 
           <label className="grid gap-1"><span className="text-sm">Schrift Text</span>
             <select name="ciBodyFont" defaultValue={ci.bodyFont} className={field}>{Object.entries(BODY_FONTS).map(([k, f]) => <option key={k} value={k}>{f.label}</option>)}</select>
           </label>
+          <label className="grid gap-1"><span className="text-sm">Schrift hervorgehobener Wörter</span>
+            <select name="ciAccentFont" defaultValue={ci.accentFont} className={field}>{Object.entries(ACCENT_FONTS).map(([k, f]) => <option key={k} value={k}>{f.label}</option>)}</select>
+          </label>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <label className="grid gap-1"><span className="text-sm">Seitenfarbe</span><input name="ciCanvas" defaultValue={ci.canvas ?? ""} placeholder="#fdfcfa" className={field} /></label>
+          <label className="grid gap-1"><span className="text-sm">Textfarbe</span><input name="ciInk" defaultValue={ci.ink ?? ""} placeholder="#231c18" className={field} /></label>
           <label className="grid gap-1"><span className="text-sm">Farbe dunkler Flächen</span><input name="ciNight" defaultValue={ci.night ?? ""} placeholder="#101727" className={field} /></label>
         </div>
         <label className="grid gap-1"><span className="text-sm">Logo für dunkle Flächen (Fußzeile)</span><input name="ciLogoOnDark" defaultValue={ci.logoOnDark ?? ""} placeholder="/boards/luxjobs/logo-negativ.png" className={field} /></label>
         <div className="flex flex-wrap gap-5 text-sm">
           <label className="flex items-center gap-2"><input type="checkbox" name="ciSquare" defaultChecked={ci.square} className="h-4 w-4" /> Eckige Formen (keine Rundungen)</label>
           <label className="flex items-center gap-2"><input type="checkbox" name="ciLightHeader" defaultChecked={ci.lightHeader} className="h-4 w-4" /> Helle Kopfzeile (für Logos auf hellem Grund)</label>
+          <label className="flex items-center gap-2"><input type="checkbox" name="ciLight" defaultChecked={ci.light} className="h-4 w-4" /> Helle Seiten (Kopfbereich und Fußzeile in der Seitenfarbe)</label>
+          <label className="flex items-center gap-2"><input type="checkbox" name="ciCaps" defaultChecked={ci.caps} className="h-4 w-4" /> Überschriften in leichten Großbuchstaben</label>
         </div>
       </fieldset>
-      <label className="grid gap-1"><span className="text-sm font-medium">Überschrift der Jobbörse</span><input name="headline" maxLength={150} defaultValue={v.headline ?? ""} placeholder="Jobs in Hotellerie und Gastronomie" className={field} /></label>
+      <label className="grid gap-1"><span className="text-sm font-medium">Überschrift der Jobbörse</span><span className="text-xs text-muted">*Wörter in Sternchen* werden hervorgehoben</span><input name="headline" maxLength={150} defaultValue={v.headline ?? ""} placeholder="Jobs in Hotellerie und Gastronomie" className={field} /></label>
       <label className="grid gap-1"><span className="text-sm font-medium">Einleitung</span><textarea name="intro" rows={3} maxLength={600} defaultValue={v.intro ?? ""} className={field} /></label>
       <fieldset className="grid gap-2 rounded-xl border border-neutral-200 p-3">
         <legend className="px-1 text-sm font-medium">Welche Stellen erscheinen?</legend>

@@ -51,10 +51,10 @@ export function BoardHeader({ board }: { board: Board }) {
 
 export function BoardFooter({ board }: { board: Board }) {
   return (
-    <footer className="relative mt-24 overflow-hidden bg-night text-white/75">
+    <footer className="night-surface relative mt-24 overflow-hidden bg-night text-white/75">
       <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:grid-cols-[1.6fr_1fr_1fr]">
         <div className="flex flex-col gap-4">
-          <BoardMark board={board} />
+          <BoardMark board={board} onDark={!board.ci.light} />
           {board.intro && <p className="max-w-xs text-sm leading-relaxed">{board.intro.length > 180 ? `${board.intro.slice(0, 177)}…` : board.intro}</p>}
         </div>
         <nav aria-label="Für Bewerber" className="flex flex-col gap-2.5 text-sm">

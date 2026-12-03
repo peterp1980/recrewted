@@ -1,3 +1,4 @@
+import { Accent } from "@/components/Accent";
 import Link from "next/link";
 import { ArrowUpRight, Check, ChevronDown, Clock, MapPin, Search, SearchX, Wallet } from "lucide-react";
 import type { Metadata } from "next";
@@ -62,13 +63,13 @@ export default async function JobsPage({ searchParams }: Props) {
 
   return (
     <main className="overflow-x-clip">
-      <section className="relative -mt-[76px] overflow-hidden bg-night pt-[76px] text-white">
+      <section className="night-surface relative -mt-[76px] overflow-hidden bg-night pt-[76px] text-white">
         <div aria-hidden="true" className="hero-glow absolute inset-0 opacity-80" />
         <div aria-hidden="true" className="grid-lines absolute inset-0" />
         <div className="relative mx-auto flex max-w-6xl flex-col gap-8 px-4 pt-14 pb-16 md:pt-20">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold tracking-widest text-brand-300 uppercase">{board ? board.name : "Offene Stellen"}</p>
-            <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight sm:text-6xl">{board?.headline || t.title}</h1>
+            <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight sm:text-6xl">{board?.headline ? <Accent text={board.headline} /> : t.title}</h1>
             {board?.intro && <p className="mt-4 max-w-xl text-lg text-white/80">{board.intro}</p>}
           </div>
           <form method="get" role="search" aria-label={t.searchLabel} className="flex flex-col gap-3">
