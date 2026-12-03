@@ -140,9 +140,9 @@ export type Database = {
         Relationships: []
       }
       job_boards: {
-        Row: { id: string; slug: string; name: string; domain: string | null; enabled: boolean; brand_color: string | null; logo_url: string | null; headline: string | null; intro: string | null; categories: string[]; organization_ids: string[]; imprint: string | null; imprint_url: string | null; domain_verified_at: string | null; created_at: string; updated_at: string }
-        Insert: { id?: string; slug: string; name: string; domain?: string | null; enabled?: boolean; brand_color?: string | null; logo_url?: string | null; headline?: string | null; intro?: string | null; categories?: string[]; organization_ids?: string[]; imprint?: string | null; imprint_url?: string | null; domain_verified_at?: string | null; created_at?: string; updated_at?: string }
-        Update: { id?: string; slug?: string; name?: string; domain?: string | null; enabled?: boolean; brand_color?: string | null; logo_url?: string | null; headline?: string | null; intro?: string | null; categories?: string[]; organization_ids?: string[]; imprint?: string | null; imprint_url?: string | null; domain_verified_at?: string | null; created_at?: string; updated_at?: string }
+        Row: { id: string; slug: string; name: string; domain: string | null; enabled: boolean; brand_color: string | null; logo_url: string | null; headline: string | null; intro: string | null; categories: string[]; organization_ids: string[]; imprint: string | null; imprint_url: string | null; domain_verified_at: string | null; created_at: string; updated_at: string; theme: Json }
+        Insert: { id?: string; slug: string; name: string; domain?: string | null; enabled?: boolean; brand_color?: string | null; logo_url?: string | null; headline?: string | null; intro?: string | null; categories?: string[]; organization_ids?: string[]; imprint?: string | null; imprint_url?: string | null; domain_verified_at?: string | null; created_at?: string; updated_at?: string; theme?: Json }
+        Update: { id?: string; slug?: string; name?: string; domain?: string | null; enabled?: boolean; brand_color?: string | null; logo_url?: string | null; headline?: string | null; intro?: string | null; categories?: string[]; organization_ids?: string[]; imprint?: string | null; imprint_url?: string | null; domain_verified_at?: string | null; created_at?: string; updated_at?: string; theme?: Json }
         Relationships: []
       }
       indexing_outbox: {

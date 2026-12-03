@@ -47,6 +47,17 @@ describe("job boards", () => {
     expect((await db.query("select domain_verified_at from job_boards where slug = 'luxjobs'")).rows[0].domain_verified_at).toBeNull();
   });
 
+  it("accepts a logo path or https link, nothing else (0037)", async () => {
+    await db.query("update job_boards set logo_url = '/boards/luxjobs/logo.png' where slug = 'luxjobs'");
+    await db.query("update job_boards set logo_url = 'https://cdn.luxjobs.de/logo.png' where slug = 'luxjobs'");
+    await db.query("begin");
+    try {
+      expect(await errorOf(db, () => db.query("update job_boards set logo_url = 'javascript:alert(1)' where slug = 'luxjobs'"))).toMatch(/check constraint/);
+    } finally {
+      await db.query("rollback");
+    }
+  });
+
   it("recruiters read, customers see nothing", async () => {
     await asUser(db, RECRUITER, async (c) => {
       expect((await c.query("select count(*)::int as n from job_boards")).rows[0].n).toBe(1);

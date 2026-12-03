@@ -1,11 +1,13 @@
 import { CATEGORIES } from "@/lib/briefing/schema";
 import { normalizeDomain } from "@/lib/careers/domain";
+import { ciFromForm, type BoardCi } from "./ci";
 
 // Admin form of a white-label board.
 
 export type BoardInput = {
   slug: string; name: string; domain: string | null; enabled: boolean; brand_color: string | null; logo_url: string | null;
   headline: string | null; intro: string | null; categories: string[]; organization_ids: string[]; imprint: string | null; imprint_url: string | null;
+  theme: BoardCi;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -37,7 +39,7 @@ export function parseBoard(form: FormData): { ok: true; value: BoardInput } | { 
     value: {
       slug, name, domain, enabled: form.get("enabled") === "on", brand_color: color || null, logo_url: logo || null,
       headline: s("headline").slice(0, 150) || null, intro: s("intro").slice(0, 600) || null, categories, organization_ids,
-      imprint: imprint || null, imprint_url: imprintUrl || null,
+      imprint: imprint || null, imprint_url: imprintUrl || null, theme: ciFromForm(form),
     },
   };
 }

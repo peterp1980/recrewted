@@ -1,15 +1,18 @@
 import { getMessages } from "@/i18n";
 import { CATEGORIES } from "@/lib/briefing/schema";
+import { BODY_FONTS, HEADING_FONTS, parseCi } from "@/lib/boards/ci";
 
 const field = "rounded-lg border border-neutral-300 px-3 py-2";
 type Values = {
   slug?: string; name?: string; domain?: string | null; enabled?: boolean; brand_color?: string | null; logo_url?: string | null;
   headline?: string | null; intro?: string | null; categories?: string[]; organization_ids?: string[]; imprint?: string | null; imprint_url?: string | null;
+  theme?: unknown;
 };
 
 /** Fields of a white-label board (create and edit). */
 export function BoardFields({ v = {}, orgs }: { v?: Values; orgs: { id: string; name: string }[] }) {
   const cats = getMessages().briefing.options.category as Record<string, string>;
+  const ci = parseCi(v.theme);
   return (
     <div className="grid gap-4">
       <div className="grid gap-4 sm:grid-cols-3">
@@ -21,6 +24,23 @@ export function BoardFields({ v = {}, orgs }: { v?: Values; orgs: { id: string; 
         <label className="grid gap-1"><span className="text-sm font-medium">Domain (Subdomain)</span><span className="text-xs text-muted">z. B. hotel.luxjobs.de – leer lassen, solange es nur die Vorschau gibt</span><input name="domain" defaultValue={v.domain ?? ""} placeholder="hotel.luxjobs.de" inputMode="url" autoCapitalize="none" spellCheck={false} className={field} /></label>
         <label className="grid gap-1"><span className="text-sm font-medium">Logo (https-Adresse oder /pfad)</span><span className="text-xs text-muted">ohne Logo erscheint der Name als Schriftzug</span><input name="logoUrl" defaultValue={v.logo_url ?? ""} className={field} /></label>
       </div>
+      <fieldset className="grid gap-3 rounded-xl border border-neutral-200 p-3">
+        <legend className="px-1 text-sm font-medium">Corporate Identity</legend>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <label className="grid gap-1"><span className="text-sm">Schrift Überschriften</span>
+            <select name="ciHeadingFont" defaultValue={ci.headingFont} className={field}>{Object.entries(HEADING_FONTS).map(([k, f]) => <option key={k} value={k}>{f.label}</option>)}</select>
+          </label>
+          <label className="grid gap-1"><span className="text-sm">Schrift Text</span>
+            <select name="ciBodyFont" defaultValue={ci.bodyFont} className={field}>{Object.entries(BODY_FONTS).map(([k, f]) => <option key={k} value={k}>{f.label}</option>)}</select>
+          </label>
+          <label className="grid gap-1"><span className="text-sm">Farbe dunkler Flächen</span><input name="ciNight" defaultValue={ci.night ?? ""} placeholder="#101727" className={field} /></label>
+        </div>
+        <label className="grid gap-1"><span className="text-sm">Logo für dunkle Flächen (Fußzeile)</span><input name="ciLogoOnDark" defaultValue={ci.logoOnDark ?? ""} placeholder="/boards/luxjobs/logo-negativ.png" className={field} /></label>
+        <div className="flex flex-wrap gap-5 text-sm">
+          <label className="flex items-center gap-2"><input type="checkbox" name="ciSquare" defaultChecked={ci.square} className="h-4 w-4" /> Eckige Formen (keine Rundungen)</label>
+          <label className="flex items-center gap-2"><input type="checkbox" name="ciLightHeader" defaultChecked={ci.lightHeader} className="h-4 w-4" /> Helle Kopfzeile (für Logos auf hellem Grund)</label>
+        </div>
+      </fieldset>
       <label className="grid gap-1"><span className="text-sm font-medium">Überschrift der Jobbörse</span><input name="headline" maxLength={150} defaultValue={v.headline ?? ""} placeholder="Jobs in Hotellerie und Gastronomie" className={field} /></label>
       <label className="grid gap-1"><span className="text-sm font-medium">Einleitung</span><textarea name="intro" rows={3} maxLength={600} defaultValue={v.intro ?? ""} className={field} /></label>
       <fieldset className="grid gap-2 rounded-xl border border-neutral-200 p-3">

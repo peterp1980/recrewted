@@ -65,6 +65,7 @@ Geheime Werte als „Sensitive“ anlegen. Rotieren: neuen Wert setzen, neu depl
 - Auf der Domain: `/` zeigt die Jobbörse, Stellenseiten und Bewerbung laufen wie bei recrewted, nur Stellen der Marke; Marketing-Seiten von recrewted leiten auf `/jobs` um, Admin/Portal/Login auf recrewted.
 - SEO: Stellen einer Marke mit geprüfter Domain haben dort ihre Hauptadresse (Canonical, Google-for-Jobs-Daten, Sitemap). recrewted.de verweist per Canonical dorthin und listet sie nicht in der eigenen Sitemap. Die Vorschau ist `noindex`.
 - Bewerbungen über die Marke tragen `utm_source=board-<kurzname>` (Herkunft bis zur Einstellung).
+- Corporate Identity je Marke (0036): Schrift für Überschriften und Text (selbst gehostet: Playfair Display, Lato), eckige Formen, Farbe dunkler Flächen, helle Kopfzeile, Logo für dunkle Flächen. LuxJobs: Rot #A81010, Navy #101727, Playfair Display/Lato, eckig, Logo positiv/negativ unter `public/boards/luxjobs/`.
 - Noch nicht white-label: Absender und Text der E-Mails an Bewerber (recrewted) sowie Datenschutzerklärung und Einwilligungstext (nennen recrewted als Verarbeiter).
 
 ## Nutzerverwaltung (0034)
