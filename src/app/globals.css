@@ -245,7 +245,9 @@ body {
 }
 .board.caps h1.font-display { font-weight: 200; }
 .board.caps header nav a,
-.board.caps [class*="bg-brand-700"]:is(a, button) {
+.board.caps [class*="bg-brand-700"]:is(a, button),
+.board.caps.light :is(.night-surface, .night-card) .btn-light,
+.board.caps .btn-primary {
   font-family: var(--font-display);
   font-size: 0.8125rem;
   font-weight: 400;
@@ -262,7 +264,7 @@ body {
 .board.light .night-surface {
   --color-night: var(--color-canvas);
   --color-white: var(--color-ink);
-  --board-glow: color-mix(in oklab, var(--color-brand-700) 10%, transparent);
+  --board-glow: rgb(205 187 158 / 0.28);
 }
 .board.light .night-card {
   --color-night: #ffffff;
@@ -274,4 +276,10 @@ body {
   --color-white: #ffffff;
 }
 .board.light :is(.night-surface, .night-card) .text-brand-300 { color: var(--color-brand-700); }
+/* The bright button of dark surfaces becomes the main button in the board colour. */
+.board.light :is(.night-surface, .night-card) .btn-light {
+  background: var(--color-brand-700);
+  color: #ffffff;
+}
+.board.light :is(.night-surface, .night-card) .btn-light:hover { background: var(--color-brand-800); }
 .board.light footer.night-surface { border-top: 1px solid color-mix(in oklab, var(--color-ink) 14%, transparent); }
