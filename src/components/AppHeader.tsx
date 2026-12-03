@@ -23,6 +23,7 @@ export function AppHeader({ session }: { session: Session }) {
           { href: "/admin/ad-accounts", label: t.adAccounts },
           { href: "/admin/vertraege", label: t.contracts },
           { href: "/admin/kanaele", label: t.channels },
+          { href: "/admin/jobboersen", label: t.boards },
           { href: "/admin/ki", label: t.ai },
           ...(session.role === "admin" ? [{ href: "/admin/users", label: t.users }] : []),
         ];

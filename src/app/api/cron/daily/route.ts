@@ -4,7 +4,7 @@ import { processConversions } from "@/lib/conversions/process";
 import { processDueMails } from "@/lib/mail/outbox";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { queueJobAlerts } from "@/lib/profile/send-alerts";
-import { syncAllDomains } from "@/lib/careers/verify-domain";
+import { syncAllBoardDomains, syncAllDomains } from "@/lib/careers/verify-domain";
 import { processCrmOutbox } from "@/lib/crm/process";
 import { runAllImports } from "@/lib/imports/run";
 import { processIndexing } from "@/lib/google/process";
@@ -80,6 +80,8 @@ export async function GET(request: NextRequest) {
 
   // Customer domains: still reaching us? Decides whether their own imprint is shown (0028).
   result.domains = await syncAllDomains().catch((e) => ({ error: String(e) }));
+  // White-label boards (0035): domain still reaching us? Decides canonical, sitemap and imprint.
+  result.boardDomains = await syncAllBoardDomains().catch((e) => ({ error: String(e) }));
 
   return NextResponse.json(result);
 }

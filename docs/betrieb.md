@@ -58,6 +58,15 @@ Geheime Werte als „Sensitive“ anlegen. Rotieren: neuen Wert setzen, neu depl
 - Jeder Feed muss einmal beim Portal angemeldet werden (Links auf der Kanäle-Seite). LinkedIn listet nur nach Freischaltung als Feed-Partner. BA-Jobbörse ist kostenlos, braucht aber eine Anmeldung als Kooperationspartner (HR-BA-XML über SFTP mit Zertifikat).
 - Seit 0031 hängt nichts mehr am Gehalt: Stellen ohne Gehaltsangabe gehen ebenfalls raus (Gehalt optional, 21.11.2026).
 
+## White-Label-Jobbörsen (0035)
+
+- Admin → Jobbörsen: Marke mit Name, Kurzname, Farbe, Logo, Überschrift, Einleitung, Berufsfeldern, zusätzlichen Kunden und Impressum. Vorschau ohne Domain unter `/b/<kurzname>` (setzt ein Vorschau-Cookie für 8 Stunden, `/b/ende` beendet es).
+- Eigene Domain (z. B. eine LuxJobs-Subdomain): beim DNS-Anbieter `CNAME <sub> → cname.vercel-dns.com`, Domain im Vercel-Projekt eintragen (automatisch mit `VERCEL_API_TOKEN`). recrewted prüft per signiertem Abruf, ob die Domain ankommt (beim Öffnen der Admin-Seite und täglich).
+- Auf der Domain: `/` zeigt die Jobbörse, Stellenseiten und Bewerbung laufen wie bei recrewted, nur Stellen der Marke; Marketing-Seiten von recrewted leiten auf `/jobs` um, Admin/Portal/Login auf recrewted.
+- SEO: Stellen einer Marke mit geprüfter Domain haben dort ihre Hauptadresse (Canonical, Google-for-Jobs-Daten, Sitemap). recrewted.de verweist per Canonical dorthin und listet sie nicht in der eigenen Sitemap. Die Vorschau ist `noindex`.
+- Bewerbungen über die Marke tragen `utm_source=board-<kurzname>` (Herkunft bis zur Einstellung).
+- Noch nicht white-label: Absender und Text der E-Mails an Bewerber (recrewted) sowie Datenschutzerklärung und Einwilligungstext (nennen recrewted als Verarbeiter).
+
 ## Nutzerverwaltung (0034)
 
 - **Admins (projx):** Admin → Nutzer. Suche und Filter nach Rolle und Status (aktiv, eingeladen, gesperrt). Je Nutzer: Name, E-Mail und Rolle ändern; Kunden-Zugänge beliebigen Unternehmen mit Team-Rolle zuordnen; „Zugang zurücksetzen“ (überall abmelden plus neuer Anmeldelink), nur Link schicken, überall abmelden, sperren und entsperren, löschen (Bestätigung mit „LÖSCHEN“).

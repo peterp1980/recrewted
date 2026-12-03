@@ -84,7 +84,7 @@ Gesamt ≈ 77 Tage, mit Puffer rund 4–5 Monate bei einer Person. Der Pilot kan
 ## Stand 21.11.2026 (Branch `mvp`)
 
 Gebaut: alle Features. PandaDoc und Pipedrive senden, sobald die Schlüssel in Vercel stehen.
-Migrationen 0001–0032 und 0034 (0033 Google Indexing noch offen) sind auf Prod eingespielt. Gehalt ist seit 0016 optional (Entscheidung Peter).
+Migrationen 0001–0032, 0034 und 0035 (0033 Google Indexing noch offen) sind auf Prod eingespielt. Gehalt ist seit 0016 optional (Entscheidung Peter).
 
 Assessment (Freigabe Peter, 21.11.2026, aus Release 2 vorgezogen): Tests je Vakanz direkt nach der Bewerbung oder per Link; Ja/Nein, Auswahl, Freitext, Case, Upload; Zeitlimit; Browser-Protokoll (Fenster verlassen, Kopieren, Einfügen – nur Zeitpunkt); automatische Punkte nur für geschlossene Fragen, offene bewertet ein Mensch. Vor dem Livegang mit dem DSB abstimmen (Protokollierung, Speicherdauer).
 
@@ -96,3 +96,5 @@ Offen bis zum Livegang:
 - Supabase-Einstellungen (Site URL, Registrierung aus, Mail-Vorlagen) und Secrets in Vercel (siehe docs/betrieb.md)
 - Texte: Datenschutzerklärung, Impressum, Case-Beschreibungen; Design; alte URLs für Weiterleitungen
 - #20 Härtung: E2E-Tests der Abläufe 1–9 gegen eine Testdatenbank, WCAG-Prüfung mit echten Inhalten, Pentest
+
+White-Label-Jobbörsen (Freigabe Peter, 03.12.2026, aus Release 3 „Mandanten“ vorgezogen): eigene Marke und Domain je Jobbörse auf derselben Plattform; erste Marke LuxJobs (Hotellerie und Gastronomie). Kein Code und keine Daten aus LuxJobs.

@@ -48,3 +48,21 @@ export async function syncAllDomains(): Promise<{ checked: number; verified: num
   }
   return { checked: data?.length ?? 0, verified };
 }
+
+/** White-label boards (0035): same check, stored in job_boards.domain_verified_at. */
+export async function syncBoardDomain(boardId: string, domain: string): Promise<boolean> {
+  const ok = await domainReachesUs(domain);
+  const admin = createAdminClient();
+  const { data } = await admin.from("job_boards").select("domain, domain_verified_at").eq("id", boardId).maybeSingle();
+  if (!data || data.domain !== domain) return false;
+  if (ok && !data.domain_verified_at) await admin.from("job_boards").update({ domain_verified_at: new Date().toISOString() }).eq("id", boardId).eq("domain", domain);
+  else if (!ok && data.domain_verified_at) await admin.from("job_boards").update({ domain_verified_at: null }).eq("id", boardId);
+  return ok;
+}
+
+export async function syncAllBoardDomains(): Promise<{ checked: number; verified: number }> {
+  const { data } = await createAdminClient().from("job_boards").select("id, domain").eq("enabled", true).not("domain", "is", null);
+  let verified = 0;
+  for (const b of data ?? []) if (b.domain && (await syncBoardDomain(b.id, b.domain))) verified++;
+  return { checked: data?.length ?? 0, verified };
+}

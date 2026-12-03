@@ -4,10 +4,10 @@ import { isProtected } from "@/lib/auth/redirect";
 import type { Database } from "./database.types";
 
 /** Refreshes the Supabase session cookie and keeps signed-out users out of protected areas. */
-export async function updateSession(request: NextRequest) {
+export async function updateSession(request: NextRequest, headers?: Headers) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  let response = NextResponse.next({ request });
+  let response = NextResponse.next(headers ? { request: { headers } } : { request });
   if (!url || !key) return response; // not configured (e.g. local build without .env.local)
 
   const supabase = createServerClient<Database>(url, key, {
@@ -15,7 +15,7 @@ export async function updateSession(request: NextRequest) {
       getAll: () => request.cookies.getAll(),
       setAll: (toSet) => {
         toSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
+        response = NextResponse.next(headers ? { request: { headers } } : { request });
         toSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
       },
     },

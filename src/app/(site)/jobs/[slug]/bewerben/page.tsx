@@ -9,6 +9,7 @@ import { questionsForVacancy } from "@/lib/screening/load";
 import { ApplyForm } from "./ApplyForm";
 import { entryParam } from "@/lib/careers/profile";
 import { refParam } from "@/lib/referrals/code";
+import { boardHasJob, currentBoard } from "@/lib/boards/load";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -22,6 +23,9 @@ export default async function ApplyPage({ params, searchParams }: Props) {
   if (!id) notFound();
   const job = await getPublicJob(id).catch(() => null);
   if (!job) notFound();
+  // White-label board: only its own jobs; the application is attributed to the board.
+  const board = await currentBoard();
+  if (board && !boardHasJob(board, job)) notFound();
   const questions = await questionsForVacancy(id);
   const t = applyMessages(job.tone);
   const utm: Record<string, string> = Object.fromEntries(UTM.flatMap((k) => (typeof sp[k] === "string" ? [[k, (sp[k] as string).slice(0, 100)]] : [])));
@@ -29,6 +33,10 @@ export default async function ApplyPage({ params, searchParams }: Props) {
   if (entry) utm.quelle = entry;
   const ref = refParam(sp.ref);
   if (ref) utm.ref = ref;
+  if (board && !utm.utm_source) {
+    utm.utm_source = `board-${board.slug}`;
+    utm.utm_medium = "white_label";
+  }
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-5 px-4 py-10">

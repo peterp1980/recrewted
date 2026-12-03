@@ -10,10 +10,23 @@ import { EmployerMark } from "@/components/jobs/EmployerMark";
 import { ExternalJobs } from "@/components/jobs/ExternalJobs";
 import { Suspense } from "react";
 import { PAGE_SIZE, searchJobs } from "@/lib/jobs/public";
+import { boardBase, boardHasJob, currentBoard } from "@/lib/boards/load";
 
 const t = getMessages().jobs;
 
-export const metadata: Metadata = pageMeta({ title: t.metaTitle, description: t.metaDescription, path: "/jobs" });
+export async function generateMetadata(): Promise<Metadata> {
+  const board = await currentBoard();
+  if (!board) return pageMeta({ title: t.metaTitle, description: t.metaDescription, path: "/jobs" });
+  const base = boardBase(board);
+  const title = `Jobs – ${board.name}`;
+  const description = board.intro ?? t.metaDescription;
+  return {
+    title,
+    description,
+    ...(base ? { alternates: { canonical: `${base}/jobs` } } : { robots: { index: false } }),
+    openGraph: { title, description, siteName: board.name, locale: "de_DE", type: "website", ...(base ? { url: `${base}/jobs` } : {}) },
+  };
+}
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -21,9 +34,12 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export default async function JobsPage({ searchParams }: Props) {
   const f = parseJobFilters(await searchParams);
   const b = getMessages().briefing.options;
+  // White-label board: only its job categories and customers.
+  const board = await currentBoard();
+  const categories = board?.categories.length ? CATEGORIES.filter((c) => board.categories.includes(c)) : CATEGORIES;
   let result: Awaited<ReturnType<typeof searchJobs>>;
   try {
-    result = await searchJobs(f);
+    result = await searchJobs(f, board ? (j) => boardHasJob(board, j) : undefined);
   } catch (e) {
     console.error("job search failed", e);
     return (
@@ -51,8 +67,9 @@ export default async function JobsPage({ searchParams }: Props) {
         <div aria-hidden="true" className="grid-lines absolute inset-0" />
         <div className="relative mx-auto flex max-w-6xl flex-col gap-8 px-4 pt-14 pb-16 md:pt-20">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold tracking-widest text-brand-300 uppercase">Offene Stellen</p>
-            <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight sm:text-6xl">{t.title}</h1>
+            <p className="text-sm font-semibold tracking-widest text-brand-300 uppercase">{board ? board.name : "Offene Stellen"}</p>
+            <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight sm:text-6xl">{board?.headline || t.title}</h1>
+            {board?.intro && <p className="mt-4 max-w-xl text-lg text-white/80">{board.intro}</p>}
           </div>
           <form method="get" role="search" aria-label={t.searchLabel} className="flex flex-col gap-3">
             {f.remote && <input type="hidden" name="remote" value="1" />}
@@ -81,7 +98,7 @@ export default async function JobsPage({ searchParams }: Props) {
                 <span className="sr-only">{t.category}</span>
                 <select name="berufsfeld" defaultValue={f.category ?? ""} className="appearance-none rounded-full border border-white/15 bg-white/10 py-2 pr-9 pl-4 text-sm text-white backdrop-blur [&>option]:text-ink">
                   <option value="">{t.category}: {t.all}</option>
-                  {CATEGORIES.map((c) => <option key={c} value={c}>{b.category[c]}</option>)}
+                  {categories.map((c) => <option key={c} value={c}>{b.category[c]}</option>)}
                 </select>
                 <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-white/70" aria-hidden="true" />
               </label>
@@ -166,7 +183,7 @@ export default async function JobsPage({ searchParams }: Props) {
         )}
 
         {/* Partner jobs (admin switch), loaded after our own results. */}
-        {f.page === 1 && (
+        {f.page === 1 && !board && (
           <Suspense fallback={null}>
             <ExternalJobs q={f.q} where={f.where} radius={f.radius} />
           </Suspense>

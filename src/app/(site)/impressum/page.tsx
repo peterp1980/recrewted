@@ -2,11 +2,39 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Fill } from "@/components/LegalFill";
 import { PageHero } from "@/components/PageHero";
+import { redirect } from "next/navigation";
+import { currentBoard } from "@/lib/boards/load";
+import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Impressum – recrewted", robots: { index: false } };
 
+/**
+ * On a white-label board with a verified own domain and an imprint, the board's operator is named;
+ * the platform is mentioned as technical operator. Everywhere else: projx's imprint.
+ */
+export default async function ImprintPage() {
+  const board = await currentBoard();
+  if (board && board.verified && !board.preview && (board.imprint || board.imprintUrl)) {
+    if (!board.imprint && board.imprintUrl) redirect(board.imprintUrl);
+    return (
+      <main className="overflow-x-clip">
+        <PageHero eyebrow={board.name} title="Impressum" />
+        <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-14 leading-relaxed">
+          <section className="whitespace-pre-line">{board.imprint}</section>
+          {board.imprintUrl && <p>Ausführliche Angaben: <a href={board.imprintUrl} rel="noopener" className="underline">{board.imprintUrl.replace(/^https:\/\//, "")}</a></p>}
+          <section className="rounded-2xl bg-white p-5 text-sm text-ink/80 ring-1 ring-neutral-200">
+            <h2 className="font-semibold text-ink">Technischer Betrieb</h2>
+            <p className="mt-1">Jobbörse und Bewerbungsabwicklung werden technisch betrieben von recrewted, einem Angebot der projx GmbH, Landsberger Str. 72, 80339 München (<a href={`${siteUrl()}/impressum`} className="underline">Impressum der projx GmbH</a>).</p>
+          </section>
+        </div>
+      </main>
+    );
+  }
+  return <ProjxImprint />;
+}
+
 /** Imprint (§ 5 DDG, § 18 MStV). Highlighted fields must be filled in by projx before go-live. */
-export default function ImprintPage() {
+function ProjxImprint() {
   return (
     <main className="overflow-x-clip">
       <PageHero eyebrow="Rechtliches" title="Impressum" />

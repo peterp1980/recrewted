@@ -139,6 +139,12 @@ export type Database = {
         Update: { banner_version?: string; decided_at?: string; id?: string; marketing?: boolean; statistics?: boolean; subject_ref?: string; subject_type?: string }
         Relationships: []
       }
+      job_boards: {
+        Row: { id: string; slug: string; name: string; domain: string | null; enabled: boolean; brand_color: string | null; logo_url: string | null; headline: string | null; intro: string | null; categories: string[]; organization_ids: string[]; imprint: string | null; imprint_url: string | null; domain_verified_at: string | null; created_at: string; updated_at: string }
+        Insert: { id?: string; slug: string; name: string; domain?: string | null; enabled?: boolean; brand_color?: string | null; logo_url?: string | null; headline?: string | null; intro?: string | null; categories?: string[]; organization_ids?: string[]; imprint?: string | null; imprint_url?: string | null; domain_verified_at?: string | null; created_at?: string; updated_at?: string }
+        Update: { id?: string; slug?: string; name?: string; domain?: string | null; enabled?: boolean; brand_color?: string | null; logo_url?: string | null; headline?: string | null; intro?: string | null; categories?: string[]; organization_ids?: string[]; imprint?: string | null; imprint_url?: string | null; domain_verified_at?: string | null; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
       indexing_outbox: {
         Row: { id: number; vacancy_id: string; kind: string; status: string; attempts: number; error: string | null; url: string | null; created_at: string; sent_at: string | null }
         Insert: { id?: number; vacancy_id: string; kind: string; status?: string; attempts?: number; error?: string | null; url?: string | null; created_at?: string; sent_at?: string | null }
@@ -377,6 +383,7 @@ export type Database = {
     Functions: {
       claim_due_mails: { Args: { max_count: number }; Returns: Database["public"]["Tables"]["mail_outbox"]["Row"][] }
       submit_application: { Args: { p: Json }; Returns: Json }
+      board_for_host: { Args: { host: string }; Returns: string | null }
       sign_out_everywhere: { Args: { uid: string }; Returns: undefined }
       claim_indexing: { Args: { max_count?: number }; Returns: Database["public"]["Tables"]["indexing_outbox"]["Row"][] }
       claim_crm_outbox: { Args: { max_count?: number }; Returns: Database["public"]["Tables"]["crm_outbox"]["Row"][] }

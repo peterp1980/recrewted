@@ -90,8 +90,8 @@ export async function allPublicJobs(): Promise<PublicJob[]> {
 }
 
 /** Up to three other active jobs: same field first, then nearby, then the newest. */
-export async function similarJobs(job: PublicJob, limit = 3): Promise<PublicJob[]> {
-  const others = (await allPublicJobs()).filter((j) => j.id !== job.id);
+export async function similarJobs(job: PublicJob, limit = 3, include: (j: PublicJob) => boolean = () => true): Promise<PublicJob[]> {
+  const others = (await allPublicJobs()).filter((j) => j.id !== job.id && include(j));
   const here = job.latitude !== null && job.longitude !== null ? { lat: job.latitude, lng: job.longitude } : null;
   const score = (j: PublicJob) =>
     (job.category && j.category === job.category ? 0 : 1000) +
@@ -115,9 +115,10 @@ export type SearchResult = { jobs: (PublicJob & { distance: number | null })[]; 
 
 export const PAGE_SIZE = 20;
 
-export async function searchJobs(f: JobFilters): Promise<SearchResult> {
+export async function searchJobs(f: JobFilters, include: (j: PublicJob) => boolean = () => true): Promise<SearchResult> {
   const [jobs, origin] = await Promise.all([allPublicJobs(), geocode(f.where)]);
   let list = jobs
+    .filter(include)
     .filter((j) => !f.category || j.category === f.category)
     .filter((j) => !f.type || j.employmentType === f.type)
     .filter((j) => !f.remote || j.remote)

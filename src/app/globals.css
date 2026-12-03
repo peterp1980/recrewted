@@ -195,3 +195,10 @@ body {
   .marquee-track [data-dup] { display: none; }
   .float-slow, .float-slower { animation: none; }
 }
+
+/* White-label boards: the glow of dark sections in the board's colour instead of turquoise and pink. */
+.board .hero-glow {
+  background:
+    radial-gradient(45% 55% at 20% 20%, var(--board-glow, rgb(29 192 209 / 0.35)), transparent 70%),
+    radial-gradient(40% 50% at 85% 35%, var(--board-glow, rgb(255 67 123 / 0.28)), transparent 70%);
+}

@@ -31,6 +31,7 @@ export const de = {
     kpis: "Kennzahlen",
     contracts: "Verträge",
     channels: "Kanäle",
+    boards: "Jobbörsen",
     ai: "KI",
     portal: "Meine Vakanzen",
     career: "Karriereseite",
