@@ -1,10 +1,14 @@
 import { htmlToLines } from "@/lib/imports/normalize";
 
-// Partner jobs (Adzuna, Jooble): shown on our job board as external listings with attribution.
+// Partner jobs: shown as external listings with attribution and a link to the source.
 // Server-side request with search words and place only – no visitor data is sent. Cached for an hour.
 //   ADZUNA_APP_ID, ADZUNA_APP_KEY (free developer account), JOOBLE_API_KEY (free partner key)
+//   BA (Jobbörse der Bundesagentur für Arbeit): public job search API, client id BA_JOBSUCHE_CLIENT_ID
+//   (default: the public id "jobboerse-jobsuche"). Only facts and a link, no ad texts; off until the BA agreed.
 
-export type ExternalJob = { id: string; source: "adzuna" | "jooble"; title: string; company: string | null; location: string | null; salary: string | null; snippet: string; url: string };
+export type PartnerSource = "adzuna" | "jooble" | "ba";
+export const PARTNER_SOURCES: PartnerSource[] = ["adzuna", "jooble", "ba"];
+export type ExternalJob = { id: string; source: PartnerSource; title: string; company: string | null; location: string | null; salary: string | null; snippet: string; url: string };
 
 export function externalConfigured(env: Record<string, string | undefined> = process.env) {
   return { adzuna: Boolean(env.ADZUNA_APP_ID && env.ADZUNA_APP_KEY), jooble: Boolean(env.JOOBLE_API_KEY) };
@@ -41,6 +45,21 @@ export function parseJooble(data: unknown): ExternalJob[] {
   });
 }
 
+/** BA job search v6: title, employer, place, date; link to the ad on arbeitsagentur.de. */
+export function parseBa(data: unknown): ExternalJob[] {
+  const list = o(data).ergebnisliste;
+  return (Array.isArray(list) ? list : []).flatMap((raw) => {
+    const j = o(raw);
+    const ref = typeof j.referenznummer === "string" ? j.referenznummer : "";
+    const title = text(j.stellenangebotsTitel);
+    if (!ref || !title) return [];
+    const loc = o(o(Array.isArray(j.stellenlokationen) ? j.stellenlokationen[0] : null).adresse);
+    const place = [typeof loc.plz === "string" ? loc.plz : "", typeof loc.ort === "string" ? loc.ort : ""].filter(Boolean).join(" ") || null;
+    const facts = [typeof j.hauptberuf === "string" ? j.hauptberuf : "", j.arbeitszeitVollzeit === true ? "Vollzeit" : "", typeof j.datumErsteVeroeffentlichung === "string" ? `seit ${j.datumErsteVeroeffentlichung.split("-").reverse().join(".")}` : ""].filter(Boolean).join(" · ");
+    return [{ id: `ba-${ref}`, source: "ba" as const, title, company: text(j.firma) || null, location: place, salary: null, snippet: facts, url: `https://www.arbeitsagentur.de/jobsuche/jobdetail/${encodeURIComponent(ref)}` }];
+  });
+}
+
 /** Same job from both partners: keep the first. */
 export function dedupe(jobs: ExternalJob[]): ExternalJob[] {
   const seen = new Set<string>();
@@ -52,10 +71,36 @@ export function dedupe(jobs: ExternalJob[]): ExternalJob[] {
   });
 }
 
-export async function externalJobs(q: string, where: string, radius: number, f: typeof fetch = fetch, env: Record<string, string | undefined> = process.env): Promise<ExternalJob[]> {
+export type PartnerOptions = { sources?: PartnerSource[]; keywords?: string | null; baFields?: string | null };
+
+export async function externalJobs(q: string, where: string, radius: number, f: typeof fetch = fetch, env: Record<string, string | undefined> = process.env, opts: PartnerOptions = {}): Promise<ExternalJob[]> {
   const c = externalConfigured(env);
+  const want = new Set(opts.sources ?? ["adzuna", "jooble"]);
+  // Without a search of their own, visitors of a specialised board see that board's field (e.g. "Hotel").
+  if (!q && opts.keywords) q = opts.keywords;
   const calls: Promise<ExternalJob[]>[] = [];
-  if (c.adzuna) {
+  if (want.has("ba")) {
+    const u = new URL("https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v6/jobs");
+    u.searchParams.set("angebotsart", "1");
+    u.searchParams.set("size", "6");
+    if (q && !opts.baFields) u.searchParams.set("was", q);
+    if (opts.baFields) u.searchParams.set("berufsfeld", opts.baFields);
+    if (where) {
+      u.searchParams.set("wo", where);
+      u.searchParams.set("umkreis", String(radius));
+    }
+    calls.push(
+      f(u.toString(), {
+        headers: { "X-API-Key": env.BA_JOBSUCHE_CLIENT_ID || "jobboerse-jobsuche", "User-Agent": "recrewted-jobsuche/1.0 (+https://recrewted.de)", Accept: "application/json" },
+        signal: AbortSignal.timeout(6000),
+        next: { revalidate: 3600 },
+      } as RequestInit)
+        .then((r) => (r.ok ? r.json() : null))
+        .then(parseBa)
+        .catch(() => []),
+    );
+  }
+  if (c.adzuna && want.has("adzuna")) {
     const u = new URL("https://api.adzuna.com/v1/api/jobs/de/search/1");
     u.searchParams.set("app_id", env.ADZUNA_APP_ID!);
     u.searchParams.set("app_key", env.ADZUNA_APP_KEY!);
@@ -72,7 +117,7 @@ export async function externalJobs(q: string, where: string, radius: number, f: 
         .catch(() => []),
     );
   }
-  if (c.jooble) {
+  if (c.jooble && want.has("jooble")) {
     calls.push(
       f(`https://jooble.org/api/${encodeURIComponent(env.JOOBLE_API_KEY!)}`, {
         method: "POST",

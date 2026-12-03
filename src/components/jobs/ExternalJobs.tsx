@@ -1,17 +1,26 @@
 import { ArrowUpRight } from "lucide-react";
-import { externalConfigured, externalJobs } from "@/lib/external/jobs";
+import { externalConfigured, externalJobs, type PartnerSource } from "@/lib/external/jobs";
 import { featureOn } from "@/lib/imports/run";
 
-const SOURCE = { adzuna: { name: "Adzuna", url: "https://www.adzuna.de" }, jooble: { name: "Jooble", url: "https://de.jooble.org" } } as const;
+const SOURCE = {
+  adzuna: { name: "Adzuna", url: "https://www.adzuna.de", credit: "Jobs by" },
+  jooble: { name: "Jooble", url: "https://de.jooble.org", credit: "Jobs by" },
+  ba: { name: "Jobbörse der Bundesagentur für Arbeit", url: "https://www.arbeitsagentur.de/jobsuche/", credit: "Quelle:" },
+} as const;
 
 /**
  * Partner jobs under our own results: clearly external, with attribution, links go to the partner.
  * Not part of Google for Jobs, feeds, sitemap or llms.txt; data-nosnippet keeps them out of search snippets.
  */
-export async function ExternalJobs({ q, where, radius }: { q: string; where: string; radius: number }) {
+export async function ExternalJobs({ q, where, radius, sources = ["adzuna", "jooble", "ba"], keywords = null, baFields = null }: {
+  q: string; where: string; radius: number; sources?: PartnerSource[]; keywords?: string | null; baFields?: string | null;
+}) {
   const c = externalConfigured();
-  if ((!c.adzuna && !c.jooble) || !(await featureOn("external_jobs").catch(() => false))) return null;
-  const jobs = await externalJobs(q, where, radius);
+  const [partnersOn, baOn] = await Promise.all([featureOn("external_jobs").catch(() => false), featureOn("external_jobs_ba").catch(() => false)]);
+  // Adzuna/Jooble need their keys and the switch; the BA needs its own switch (on only after the BA agreed).
+  const active = sources.filter((s) => (s === "ba" ? baOn : partnersOn && c[s]));
+  if (!active.length) return null;
+  const jobs = await externalJobs(q, where, radius, fetch, process.env, { sources: active, keywords, baFields });
   if (!jobs.length) return null;
   const used = [...new Set(jobs.map((j) => j.source))];
   return (
@@ -37,7 +46,7 @@ export async function ExternalJobs({ q, where, radius }: { q: string; where: str
       </ul>
       <p className="text-xs text-muted">
         {used.map((s, i) => (
-          <span key={s}>{i ? " · " : ""}Jobs by <a href={SOURCE[s].url} target="_blank" rel="nofollow noopener noreferrer" className="underline">{SOURCE[s].name}</a></span>
+          <span key={s}>{i ? " · " : ""}{SOURCE[s].credit} <a href={SOURCE[s].url} target="_blank" rel="nofollow noopener noreferrer" className="underline">{SOURCE[s].name}</a></span>
         ))}
       </p>
     </section>

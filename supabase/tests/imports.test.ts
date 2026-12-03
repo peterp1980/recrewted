@@ -23,7 +23,7 @@ afterAll(async () => db?.end());
 describe("job imports", () => {
   it("has the switches: customer import on, external jobs off", async () => {
     const { rows } = await db.query("select key, enabled from feature_switches order by key");
-    expect(rows).toEqual([{ key: "external_jobs", enabled: false }, { key: "import_customer_jobs", enabled: true }]);
+    expect(rows).toEqual([{ key: "external_jobs", enabled: false }, { key: "external_jobs_ba", enabled: false }, { key: "import_customer_jobs", enabled: true }]);
   });
 
   it("admins add sources; one per provider and handle", () =>

@@ -79,7 +79,7 @@ export async function setFeatureSwitch(form: FormData) {
   const session = await adminOnly("/admin/kanaele");
   const key = String(form.get("key") ?? "");
   const enabled = form.get("enabled") === "on";
-  if (!["import_customer_jobs", "external_jobs"].includes(key)) redirect("/admin/kanaele?ch=invalid");
+  if (!["import_customer_jobs", "external_jobs", "external_jobs_ba"].includes(key)) redirect("/admin/kanaele?ch=invalid");
   await (await createClient()).from("feature_switches").update({ enabled, updated_at: new Date().toISOString(), updated_by: session.userId }).eq("key", key);
   await audit(session.userId, "feature_switched", "feature_switches", null, { key, enabled });
   after(() => revalidatePath("/jobs"));

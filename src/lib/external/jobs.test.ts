@@ -32,3 +32,27 @@ describe("partner jobs", () => {
     expect(await externalJobs("", "", 25, f, { ADZUNA_APP_ID: "a", ADZUNA_APP_KEY: "b", JOOBLE_API_KEY: "c" })).toEqual([]);
   });
 });
+
+import baSample from "./ba-sample.test.json";
+import { parseBa } from "./jobs";
+describe("BA job search", () => {
+  it("parses a real v6 answer into facts and a link, without ad texts", () => {
+    const [j] = parseBa(baSample);
+    expect(j.source).toBe("ba");
+    expect(j.url).toMatch(/^https:\/\/www\.arbeitsagentur\.de\/jobsuche\/jobdetail\//);
+    expect(j.title.length).toBeGreaterThan(3);
+    expect(j.location).toMatch(/München/);
+  });
+  it("asks the BA only when the source is wanted, with the occupational fields of the board", async () => {
+    const f = vi.fn(async (_u: string, _i?: RequestInit) => new Response(JSON.stringify(baSample), { status: 200 }));
+    expect(await externalJobs("", "München", 25, f as unknown as typeof fetch, {}, { sources: ["adzuna"] })).toEqual([]);
+    expect(f).not.toHaveBeenCalled();
+    const r = await externalJobs("", "München", 25, f as unknown as typeof fetch, {}, { sources: ["ba"], baFields: "Hotellerie;Gastronomie" });
+    const url = new URL(f.mock.calls[0][0]);
+    expect(url.pathname).toBe("/jobboerse/jobsuche-service/pc/v6/jobs");
+    expect(url.searchParams.get("berufsfeld")).toBe("Hotellerie;Gastronomie");
+    expect(url.searchParams.get("wo")).toBe("München");
+    expect((f.mock.calls[0][1]!.headers as Record<string, string>)["X-API-Key"]).toBe("jobboerse-jobsuche");
+    expect(r.length).toBeGreaterThan(0);
+  });
+});

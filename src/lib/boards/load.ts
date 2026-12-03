@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { BOARD_HEADER, BOARD_PREVIEW_COOKIE, isBoardSlug } from "./host";
 import { parseCi, type BoardCi } from "./ci";
+import { PARTNER_SOURCES, type PartnerSource } from "@/lib/external/jobs";
 
 export type Board = {
   id: string;
@@ -20,6 +21,9 @@ export type Board = {
   imprint: string | null;
   imprintUrl: string | null;
   ci: BoardCi;
+  partnerSources: PartnerSource[];
+  partnerKeywords: string | null;
+  partnerBaFields: string | null;
   /** Reached via /b/<slug> on recrewted's own host (no own domain yet). */
   preview: boolean;
 };
@@ -28,7 +32,7 @@ export const getBoard = cache(async (slug: string): Promise<Omit<Board, "preview
   if (!isBoardSlug(slug)) return null;
   const { data: b } = await createAdminClient()
     .from("job_boards")
-    .select("id, slug, name, domain, domain_verified_at, enabled, brand_color, logo_url, headline, intro, categories, organization_ids, imprint, imprint_url, theme")
+    .select("id, slug, name, domain, domain_verified_at, enabled, brand_color, logo_url, headline, intro, categories, organization_ids, imprint, imprint_url, theme, partner_sources, partner_keywords, partner_ba_fields")
     .eq("slug", slug)
     .eq("enabled", true)
     .maybeSingle();
@@ -37,6 +41,8 @@ export const getBoard = cache(async (slug: string): Promise<Omit<Board, "preview
     id: b.id, slug: b.slug, name: b.name, domain: b.domain, verified: Boolean(b.domain && b.domain_verified_at),
     brandColor: b.brand_color, logoUrl: b.logo_url, headline: b.headline, intro: b.intro,
     categories: b.categories ?? [], organizationIds: b.organization_ids ?? [], imprint: b.imprint, imprintUrl: b.imprint_url, ci: parseCi(b.theme),
+    partnerSources: (b.partner_sources ?? []).filter((s): s is PartnerSource => (PARTNER_SOURCES as string[]).includes(s)),
+    partnerKeywords: b.partner_keywords, partnerBaFields: b.partner_ba_fields,
   };
 });
 

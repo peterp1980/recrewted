@@ -58,6 +58,17 @@ describe("job boards", () => {
     }
   });
 
+  it("keeps partner sources to the known ones and BA off by default (0038)", async () => {
+    await db.query("update job_boards set partner_sources = '{adzuna,ba}', partner_ba_fields = 'Hotellerie;Gastronomie' where slug = 'luxjobs'");
+    await db.query("begin");
+    try {
+      expect(await errorOf(db, () => db.query("update job_boards set partner_sources = '{indeed}' where slug = 'luxjobs'"))).toMatch(/check constraint/);
+    } finally {
+      await db.query("rollback");
+    }
+    expect((await db.query("select enabled from feature_switches where key = 'external_jobs_ba'")).rows[0].enabled).toBe(false);
+  });
+
   it("recruiters read, customers see nothing", async () => {
     await asUser(db, RECRUITER, async (c) => {
       expect((await c.query("select count(*)::int as n from job_boards")).rows[0].n).toBe(1);

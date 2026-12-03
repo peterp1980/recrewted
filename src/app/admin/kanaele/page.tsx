@@ -118,6 +118,12 @@ export default async function ChannelsPage({ searchParams }: Props) {
             text: "Zeigt unter unseren eigenen Treffern weitere Stellen der Partner, klar als extern markiert, mit Quellenangabe. Der Klick führt zum Partner – diese Bewerbungen laufen nicht durch unsere Vorqualifizierung. Nicht in Google for Jobs, Feeds oder Sitemap.",
             extra: `Zugang: Adzuna ${partners.adzuna ? "eingerichtet" : "fehlt (ADZUNA_APP_ID, ADZUNA_APP_KEY)"} · Jooble ${partners.jooble ? "eingerichtet" : "fehlt (JOOBLE_API_KEY)"}`,
           },
+          {
+            key: "external_jobs_ba",
+            title: "Stellen aus der Jobbörse der Bundesagentur für Arbeit",
+            text: "Zeigt passende BA-Stellen unter den eigenen Treffern: Titel, Arbeitgeber, Ort, Beruf und Datum mit Link zur Anzeige auf arbeitsagentur.de – keine Anzeigentexte, nichts wird gespeichert. Erst einschalten, wenn die BA der Nutzung schriftlich zugestimmt hat.",
+            extra: "Je Jobbörse einstellbar (Berufsfelder, z. B. Hotellerie;Gastronomie;Speisenzubereitung).",
+          },
         ].map((x) => {
           const enabled = Boolean(sw.get(x.key));
           return (

@@ -183,9 +183,13 @@ export default async function JobsPage({ searchParams }: Props) {
         )}
 
         {/* Partner jobs (admin switch), loaded after our own results. */}
-        {f.page === 1 && !board && (
+        {f.page === 1 && (!board || board.partnerSources.length > 0) && (
           <Suspense fallback={null}>
-            <ExternalJobs q={f.q} where={f.where} radius={f.radius} />
+            {board ? (
+              <ExternalJobs q={f.q} where={f.where} radius={f.radius} sources={board.partnerSources} keywords={board.partnerKeywords} baFields={board.partnerBaFields} />
+            ) : (
+              <ExternalJobs q={f.q} where={f.where} radius={f.radius} />
+            )}
           </Suspense>
         )}
       </div>

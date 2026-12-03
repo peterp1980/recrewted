@@ -1,0 +1,102 @@
+{
+ "ergebnisliste": [
+  {
+   "stellenangebotsart": "ARBEIT",
+   "stellenangebotsTitel": "Hotel-Spezialist (m/w/d)",
+   "quereinstiegGeeignet": false,
+   "arbeitszeitVollzeit": true,
+   "eintrittszeitraum": {
+    "von": "2026-11-19"
+   },
+   "verguetungsangabe": "KEINE_ANGABEN",
+   "vertragsdauer": "UNBEFRISTET",
+   "istGeringfuegigeBeschaeftigung": false,
+   "stellenlokationen": [
+    {
+     "adresse": {
+      "plz": "80336",
+      "ort": "München",
+      "region": "BAYERN",
+      "land": "DEUTSCHLAND"
+     },
+     "breite": 48.13253132,
+     "laenge": 11.555210277
+    }
+   ],
+   "veroeffentlichungszeitraum": {
+    "von": "2026-11-18"
+   },
+   "datumErsteVeroeffentlichung": "2026-11-18",
+   "aenderungsdatum": "2026-11-18T10:33:09.343",
+   "hauptberuf": "Fachkraft - Gastronomie (Restaurantservice)",
+   "alternativBeruf1": "Helfer/in - Hotel",
+   "alternativBeruf2": "Demichef de rang",
+   "firma": "Beispiel Hotel 1 GmbH",
+   "arbeitgeberKundennummerHash": "beispiel",
+   "referenznummer": "15284-k44754.66802-S",
+   "entfernung": 2,
+   "alleBerufe": [
+    "Helfer/in - Hotel",
+    "Fachkraft - Gastronomie (Restaurantservice)",
+    "Demichef de rang"
+   ]
+  },
+  {
+   "stellenangebotsart": "ARBEIT",
+   "stellenangebotsTitel": "Hotel Manager (m/w/d)",
+   "quereinstiegGeeignet": false,
+   "arbeitszeitSchichtNachtWochenende": false,
+   "arbeitszeitTeilzeitAbend": false,
+   "arbeitszeitTeilzeitNachmittag": false,
+   "arbeitszeitTeilzeitVormittag": false,
+   "arbeitszeitTeilzeitFlexibel": false,
+   "arbeitszeitVollzeit": true,
+   "eintrittszeitraum": {
+    "von": "2026-12-01"
+   },
+   "verguetungsangabe": "KEINE_ANGABEN",
+   "vertragsdauer": "KEINE_ANGABE",
+   "istGeringfuegigeBeschaeftigung": false,
+   "stellenlokationen": [
+    {
+     "adresse": {
+      "plz": "80331",
+      "ort": "München",
+      "region": "BAYERN",
+      "land": "DEUTSCHLAND"
+     },
+     "breite": 48.1355827,
+     "laenge": 11.5739758
+    }
+   ],
+   "homeofficemoeglich": false,
+   "veroeffentlichungszeitraum": {
+    "von": "2026-12-01"
+   },
+   "datumErsteVeroeffentlichung": "2026-12-01",
+   "aenderungsdatum": "2026-12-01T12:15:15.313",
+   "externeURL": "https://www.hogapage.de/jobs/hotelmanager-in-m%C3%BCnchen/R2PNHP-22C/?hp_source=api-arbeitsamt&utm_medium=API&utm_source=arbeitsamt",
+   "hauptberuf": "Leiter/in - Beherbergungsbetrieb",
+   "firma": "Beispiel Hotel 2 GmbH",
+   "referenznummer": "12518-R2PNHP-22C-S",
+   "entfernung": 1,
+   "alleBerufe": [
+    "Leiter/in - Beherbergungsbetrieb"
+   ],
+   "arbeitgeberKundennummerHash": "beispiel"
+  }
+ ],
+ "maxErgebnisse": 448,
+ "page": 1,
+ "size": 3,
+ "woOutput": {
+  "bereinigterOrt": "München",
+  "suchmodus": "UMKREISSUCHE",
+  "koordinaten": [
+   {
+    "lat": 48.1476759,
+    "lon": 11.5695622
+   }
+  ]
+ }
+}

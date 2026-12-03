@@ -9,7 +9,7 @@ import { fetchJobs, ImportError, isImportProvider } from "./providers";
 
 const MAX_NEW_PER_RUN = 50;
 
-export async function featureOn(key: "import_customer_jobs" | "external_jobs"): Promise<boolean> {
+export async function featureOn(key: "import_customer_jobs" | "external_jobs" | "external_jobs_ba"): Promise<boolean> {
   const { data } = await createAdminClient().from("feature_switches").select("enabled").eq("key", key).maybeSingle();
   return Boolean(data?.enabled);
 }

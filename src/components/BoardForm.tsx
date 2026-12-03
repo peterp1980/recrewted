@@ -7,6 +7,7 @@ type Values = {
   slug?: string; name?: string; domain?: string | null; enabled?: boolean; brand_color?: string | null; logo_url?: string | null;
   headline?: string | null; intro?: string | null; categories?: string[]; organization_ids?: string[]; imprint?: string | null; imprint_url?: string | null;
   theme?: unknown;
+  partner_sources?: string[]; partner_keywords?: string | null; partner_ba_fields?: string | null;
 };
 
 /** Fields of a white-label board (create and edit). */
@@ -55,6 +56,19 @@ export function BoardFields({ v = {}, orgs }: { v?: Values; orgs: { id: string; 
           </select>
           <span className="text-xs text-muted">Mehrfachauswahl mit Strg/Cmd.</span>
         </label>
+      </fieldset>
+      <fieldset className="grid gap-2 rounded-xl border border-neutral-200 p-3">
+        <legend className="px-1 text-sm font-medium">Partner-Stellen unter den eigenen Treffern</legend>
+        <p className="text-xs text-muted">Klar als extern markiert, mit Quellenangabe; der Klick führt zur Quelle. Erscheinen nur, wenn die Quelle unter Admin → Kanäle auch für alle eingeschaltet ist (BA erst nach Zustimmung der BA).</p>
+        <div className="flex flex-wrap gap-5 text-sm">
+          {[["adzuna", "Adzuna"], ["jooble", "Jooble"], ["ba", "Jobbörse der Bundesagentur für Arbeit"]].map(([k, l]) => (
+            <label key={k} className="flex items-center gap-2"><input type="checkbox" name="partnerSources" value={k} defaultChecked={v.partner_sources?.includes(k)} className="h-4 w-4" />{l}</label>
+          ))}
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="grid gap-1"><span className="text-sm">Suchbegriffe ohne eigene Suche (Adzuna, Jooble)</span><input name="partnerKeywords" defaultValue={v.partner_keywords ?? ""} placeholder="Hotel Gastronomie" className={field} /></label>
+          <label className="grid gap-1"><span className="text-sm">BA-Berufsfelder (mit ; getrennt)</span><input name="partnerBaFields" defaultValue={v.partner_ba_fields ?? ""} placeholder="Hotellerie;Gastronomie;Speisenzubereitung" className={field} /></label>
+        </div>
       </fieldset>
       <fieldset className="grid gap-2 rounded-xl border border-neutral-200 p-3">
         <legend className="px-1 text-sm font-medium">Impressum der Marke</legend>
