@@ -212,6 +212,9 @@ body {
 .board {
   font-family: var(--font-sans);
 }
-.board.square :where(.rounded-full) {
-  border-radius: 0;
+/* Square CI: no rounded corners anywhere on the board (cards, pills, buttons, search bar). */
+.board.square *,
+.board.square *::before,
+.board.square *::after {
+  border-radius: 0 !important;
 }

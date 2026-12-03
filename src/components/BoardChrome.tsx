@@ -8,7 +8,7 @@ function BoardMark({ board, onDark = true }: { board: Board; onDark?: boolean })
   const src = onDark ? (board.ci.logoOnDark ?? (board.ci.lightHeader ? null : board.logoUrl)) : board.logoUrl;
   return src ? (
     // eslint-disable-next-line @next/next/no-img-element -- board logos come from the admin (any https host or our media bucket)
-    <img src={src} alt={board.name} className="h-9 w-auto" />
+    <img src={src} alt={board.name} className="h-10 w-auto max-w-[12rem] self-start object-contain" />
   ) : (
     <span className={`font-display text-xl font-extrabold tracking-tight ${onDark ? "text-white" : "text-ink"}`}>{board.name}</span>
   );
