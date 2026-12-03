@@ -256,7 +256,7 @@ body {
   white-space: nowrap;
 }
 @media (max-width: 639px) {
-  .board.caps header nav a { letter-spacing: 0.08em; font-size: 0.75rem; }
+  .board.caps header nav a { letter-spacing: 0.06em; font-size: 0.75rem; padding-left: 0.625rem; padding-right: 0.625rem; }
 }
 
 /* Light CI: surfaces that are dark on recrewted take the page colour; "white" text on them becomes ink.
