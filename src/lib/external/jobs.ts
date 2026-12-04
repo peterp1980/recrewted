@@ -76,6 +76,7 @@ export type PartnerOptions = { sources?: PartnerSource[]; keywords?: string | nu
 export async function externalJobs(q: string, where: string, radius: number, f: typeof fetch = fetch, env: Record<string, string | undefined> = process.env, opts: PartnerOptions = {}): Promise<ExternalJob[]> {
   const c = externalConfigured(env);
   const want = new Set(opts.sources ?? ["adzuna", "jooble"]);
+  const ownSearch = q;
   // Without a search of their own, visitors of a specialised board see that board's field (e.g. "Hotel").
   if (!q && opts.keywords) q = opts.keywords;
   const calls: Promise<ExternalJob[]>[] = [];
@@ -83,7 +84,9 @@ export async function externalJobs(q: string, where: string, radius: number, f: 
     const u = new URL("https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v6/jobs");
     u.searchParams.set("angebotsart", "1");
     u.searchParams.set("size", "6");
-    if (q && !opts.baFields) u.searchParams.set("was", q);
+    // With BA fields the field narrows the search; the visitor's own words (e.g. "Koch") narrow it further.
+    const was = opts.baFields ? ownSearch : q;
+    if (was) u.searchParams.set("was", was);
     if (opts.baFields) u.searchParams.set("berufsfeld", opts.baFields);
     if (where) {
       u.searchParams.set("wo", where);

@@ -17,7 +17,7 @@ export async function ExternalJobs({ q, where, radius, sources = ["adzuna", "joo
 }) {
   const c = externalConfigured();
   const [partnersOn, baOn] = await Promise.all([featureOn("external_jobs").catch(() => false), featureOn("external_jobs_ba").catch(() => false)]);
-  // Adzuna/Jooble need their keys and the switch; the BA needs its own switch (on only after the BA agreed).
+  // Adzuna/Jooble need their keys and the switch; the BA needs its own switch.
   const active = sources.filter((s) => (s === "ba" ? baOn : partnersOn && c[s]));
   if (!active.length) return null;
   const jobs = await externalJobs(q, where, radius, fetch, process.env, { sources: active, keywords, baFields });

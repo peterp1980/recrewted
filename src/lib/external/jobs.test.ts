@@ -54,5 +54,14 @@ describe("BA job search", () => {
     expect(url.searchParams.get("wo")).toBe("München");
     expect((f.mock.calls[0][1]!.headers as Record<string, string>)["X-API-Key"]).toBe("jobboerse-jobsuche");
     expect(r.length).toBeGreaterThan(0);
+    expect(url.searchParams.get("was")).toBeNull();
+  });
+  it("narrows the board's BA fields with the visitor's own search words", async () => {
+    const f = vi.fn(async (_u: string, _i?: RequestInit) => new Response(JSON.stringify(baSample), { status: 200 }));
+    await externalJobs("Koch", "", 25, f as unknown as typeof fetch, {}, { sources: ["ba"], keywords: "Hotel Gastronomie", baFields: "Hotellerie;Gastronomie" });
+    const url = new URL(f.mock.calls[0][0]);
+    expect(url.searchParams.get("was")).toBe("Koch");
+    expect(url.searchParams.get("berufsfeld")).toBe("Hotellerie;Gastronomie");
+    expect(url.searchParams.get("wo")).toBeNull();
   });
 });

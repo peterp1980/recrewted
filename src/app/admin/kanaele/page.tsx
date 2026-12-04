@@ -121,7 +121,7 @@ export default async function ChannelsPage({ searchParams }: Props) {
           {
             key: "external_jobs_ba",
             title: "Stellen aus der Jobbörse der Bundesagentur für Arbeit",
-            text: "Zeigt passende BA-Stellen unter den eigenen Treffern: Titel, Arbeitgeber, Ort, Beruf und Datum mit Link zur Anzeige auf arbeitsagentur.de – keine Anzeigentexte, nichts wird gespeichert. Erst einschalten, wenn die BA der Nutzung schriftlich zugestimmt hat.",
+            text: "Zeigt passende BA-Stellen unter den eigenen Treffern: Titel, Arbeitgeber, Ort, Beruf und Datum mit Link zur Anzeige auf arbeitsagentur.de – keine Anzeigentexte, nichts wird gespeichert. Schriftliche Bestätigung der BA ist angefragt (docs/ba-anfrage.md); widerspricht die BA, hier ausschalten.",
             extra: "Je Jobbörse einstellbar (Berufsfelder, z. B. Hotellerie;Gastronomie;Speisenzubereitung).",
           },
         ].map((x) => {
