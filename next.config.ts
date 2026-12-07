@@ -13,7 +13,21 @@ const nextConfig: NextConfig = {
     return [
       // Old job subdomain (F21): everything goes to the new job board.
       { source: "/:path*", has: [{ type: "host", value: "jobs.recrewted.de" }], destination: "https://recrewted.de/jobs", permanent: true },
-      // Old pages – extend this list with the URLs from the old site's sitemap before go-live.
+      // The new site lives on recrewted.de without www; old links to www.recrewted.de are forwarded by Vercel (domain redirect).
+      // Old pages (sitemap of the old www.recrewted.de, 07.12.2026). Test pages (/a, /form-test, /404) are left to 404.
+      { source: "/home", destination: "/", permanent: true },
+      { source: "/business", destination: "/pakete", permanent: true },
+      { source: "/business/:plan(starter|pro|enterprise)", destination: "/pakete", permanent: true },
+      { source: "/gulp-erfolgsstory", destination: "/cases", permanent: true },
+      { source: "/erfolgsgeschichte-stepin", destination: "/cases", permanent: true },
+      { source: "/case-study-stepin-download", destination: "/cases", permanent: true },
+      { source: "/whitepaper", destination: "/leistungen", permanent: true },
+      { source: "/blog-variante-2", destination: "/", permanent: true },
+      { source: "/fachkraeftemangel-in-deutschland", destination: "/leistungen", permanent: true },
+      { source: "/die-zukunft-der-personalbeschaffung", destination: "/leistungen", permanent: true },
+      // Old job ads on www: /<field>/<title> or /<title> – the jobs are gone, the job board is the closest page.
+      { source: "/traineeship-im-onlinemarketing-mit-dem-schwerpunkt-analytics-und-technologie", destination: "/jobs", permanent: true },
+      { source: "/:type(vollzeit|teilzeit|minijob|werkstudent|ausbildung|praktikum|freelance|online-marketing)/:path*", destination: "/jobs", permanent: true },
       { source: "/stellenangebote", destination: "/jobs", permanent: true },
       { source: "/karriere", destination: "/jobs", permanent: true },
       { source: "/kontaktformular", destination: "/kontakt", permanent: true },
