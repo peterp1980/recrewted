@@ -7,6 +7,7 @@ import { USER_ROLES } from "@/lib/supabase/database.types";
 import { MEMBER_ROLES } from "@/lib/team/roles";
 import { stateOf } from "@/lib/users/manage";
 import { isUuid } from "@/lib/vacancies/paths";
+import { LoginLinkBox } from "@/components/admin/LoginLinkBox";
 import { addMembership, changeMembership, deleteUser, lockUser, removeMembership, resetAccess, sendLink, signOutUser, updateUser } from "../actions";
 
 export const metadata = { title: "Nutzer verwalten – recrewted" };
@@ -107,6 +108,7 @@ export default async function UserPage({ params, searchParams }: Props) {
             <form action={lockUser}>{hidden}{state !== "locked" && <input type="hidden" name="lock" value="on" />}<button className="btn-secondary py-2">{state === "locked" ? "Sperre aufheben" : "Zugang sperren"}</button></form>
           )}
         </div>
+        <LoginLinkBox userId={id} />
       </section>
 
       {!self && (

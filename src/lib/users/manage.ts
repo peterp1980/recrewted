@@ -17,6 +17,22 @@ export async function sendLoginLink(email: string): Promise<"sent" | "rate" | "e
   return error ? "error" : "sent";
 }
 
+/**
+ * A one-time login link the admin hands over themselves (chat, phone) when e-mail does not arrive.
+ * Invited people who never confirmed get an invite link, everyone else a login link; both open /auth/confirm.
+ */
+export async function createLoginLink(userId: string, base: string): Promise<{ link: string; email: string } | null> {
+  const admin = createAdminClient();
+  const { data } = await admin.auth.admin.getUserById(userId);
+  const user = data.user;
+  if (!user?.email) return null;
+  const type = user.email_confirmed_at ? "magiclink" : "invite";
+  const { data: gen, error } = await admin.auth.admin.generateLink({ type, email: user.email });
+  const hash = gen?.properties?.hashed_token;
+  if (error || !hash) return null;
+  return { link: `${base}/auth/confirm?token_hash=${encodeURIComponent(hash)}&type=${type}`, email: user.email };
+}
+
 export async function signOutEverywhere(userId: string): Promise<void> {
   const { error } = await createAdminClient().rpc("sign_out_everywhere", { uid: userId });
   if (error) throw new Error(`sign out failed: ${error.message}`);

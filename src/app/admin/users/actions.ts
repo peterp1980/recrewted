@@ -9,7 +9,8 @@ import { createClient } from "@/lib/supabase/server";
 import { audit } from "@/lib/audit";
 import { isUuid } from "@/lib/vacancies/paths";
 import { isMemberRole } from "@/lib/team/roles";
-import { deleteAccount, sendLoginLink, setLocked, signOutEverywhere } from "@/lib/users/manage";
+import { createLoginLink, deleteAccount, sendLoginLink, setLocked, signOutEverywhere } from "@/lib/users/manage";
+import { siteUrl } from "@/lib/site";
 
 const PATH = "/admin/users";
 function back(q: string): never {
@@ -218,4 +219,14 @@ export async function deleteUser(form: FormData) {
   await audit(session.userId, "user_deleted", "profiles", id, { role: p?.role ?? null });
   revalidatePath(PATH);
   back("status=deleted");
+}
+
+export type LinkState = { link?: string; email?: string; error?: boolean };
+
+/** Shows a one-time login link to the admin (not sent by e-mail), for when mails do not arrive. */
+export async function makeLoginLink(_prev: LinkState, form: FormData): Promise<LinkState> {
+  const { session, id } = await target(form);
+  const r = await createLoginLink(id, siteUrl());
+  await audit(session.userId, "login_link_created", "profiles", id, { ok: Boolean(r) });
+  return r ? { link: r.link, email: r.email } : { error: true };
 }
