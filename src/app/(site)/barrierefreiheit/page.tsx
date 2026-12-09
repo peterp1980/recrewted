@@ -11,7 +11,6 @@ export const metadata: Metadata = pageMeta({ title: "Barrierefreiheit – recrew
 export default function AccessibilityPage() {
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-14">
-      <p role="note" className="rounded-lg bg-amber-50 p-4 text-amber-900">Entwurf – projx prüft den Wortlaut vor dem Livegang.</p>
       <h1 className="font-display text-4xl font-extrabold tracking-tight">Erklärung zur Barrierefreiheit</h1>
       <p>Wir möchten, dass alle Menschen unsere Jobbörse, die Bewerbung und das Kundenportal nutzen können – auch mit Screenreader, Tastatur, Vergrößerung oder am Handy. Maßstab sind die Anforderungen des Barrierefreiheitsstärkungsgesetzes (BFSG) und die WCAG 2.2 auf Stufe AA.</p>
       <h2 className="text-2xl font-bold">Was wir dafür tun</h2>

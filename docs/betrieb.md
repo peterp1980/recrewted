@@ -158,3 +158,12 @@ Geheime Werte als „Sensitive“ anlegen. Rotieren: neuen Wert setzen, neu depl
    (Sensitive, Production und Preview) eintragen. `VERCEL_PROJECT_ID`, `VERCEL_TEAM_ID` und `VERCEL_DOMAIN_BRANCH` sind schon gesetzt.
 4. Neu deployen. Ab dann legt „Speichern“ bei einer Kunden-Domain diese automatisch im Projekt an und zeigt den DNS-Status.
 Der Token hat die Rechte des Kontos, das ihn erstellt – nie ins Repo oder in Chats kopieren.
+
+## Impressum und Datenschutz (09.12.2026)
+
+Impressum und Datenschutzerklärung tragen die Angaben von projx.de/impressum (projx GmbH, HRB 207001, Geschäftsführer Peter Petridis, DSB heyData GmbH). Vom Datenschutzbeauftragten zu bestätigen:
+
+- Rolle: projx ist für Bewerbungen über recrewted selbst verantwortlich, das Unternehmen ab der Weitergabe (Shortlist) für seine Auswahl. Alternative wäre Auftragsverarbeitung für das Unternehmen.
+- Rechtsgrundlage Bewerbung: Art. 6 Abs. 1 lit. b DSGVO (§ 26 BDSG entfernt – projx ist nicht Arbeitgeber).
+- Übermittlungen in die USA: Vercel, Meta (DPF), Resend (Versand Irland, SCC), PandaDoc, Anthropic (nur Anzeigentexte, keine Bewerberdaten). DPF-Zertifizierung je Anbieter auf dataprivacyframework.gov prüfen.
+- KI-Bewertungsvorschläge laufen nur über Amazon Bedrock in Frankfurt (oder nach ausdrücklicher Freigabe `AI_SCORING_APPROVED`) – der Text in Abschnitt 3 setzt das voraus.
