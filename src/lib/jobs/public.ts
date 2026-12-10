@@ -154,12 +154,13 @@ export type CareerPage = {
 };
 
 /** Active, non-confidential vacancies of one customer. Confidential searches never name the employer. */
-export async function jobsOfOrganization(organizationId: string): Promise<PublicJob[]> {
+/** Live jobs of one organization; the career editor's preview also asks for drafts ("draft", "contract_pending"). */
+export async function jobsOfOrganization(organizationId: string, statuses: ("active" | "draft" | "contract_pending")[] = ["active"]): Promise<PublicJob[]> {
   const { data, error } = await createAdminClient()
     .from("vacancies")
     .select(COLUMNS)
     .eq("organization_id", organizationId)
-    .eq("status", "active")
+    .in("status", statuses)
     .eq("employer_visible", true)
     .order("published_at", { ascending: false });
   if (error) throw new Error(`career jobs query failed: ${error.message}`);

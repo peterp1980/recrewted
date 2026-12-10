@@ -36,6 +36,10 @@ export async function loadEditor(orgId: string) {
     hasPublished: data.published !== null,
     liveUrl: org.career_enabled && org.slug ? `${siteUrl()}/karriere/${org.slug}` : null,
     media: [...new Set([...uploaded, ...used])],
-    jobs: jobCards(await jobsOfOrganization(orgId).catch(() => []), ""),
+    // Drafts are shown in the preview only (marked), so a page can be shown to the customer before anything goes live.
+    jobs: [
+      ...jobCards(await jobsOfOrganization(orgId).catch(() => []), ""),
+      ...jobCards(await jobsOfOrganization(orgId, ["draft", "contract_pending"]).catch(() => []), "").map((c) => ({ ...c, href: "#", draft: true })),
+    ],
   };
 }

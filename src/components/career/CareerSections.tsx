@@ -8,7 +8,7 @@ import { VideoConsent } from "./VideoConsent";
 // Renders a career page document. Used by the public page and, unchanged, by the editor preview,
 // so what customers see while editing is what candidates will see.
 
-export type JobCard = { id: string; title: string; href: string; location: string | null; type: string | null; salary: string | null };
+export type JobCard = { id: string; title: string; href: string; location: string | null; type: string | null; salary: string | null; /** Editor preview only: not live yet. */ draft?: boolean };
 type Props = {
   doc: CareerDocument;
   name: string;
@@ -153,6 +153,7 @@ function SectionBlock({ section: s, tone, jobs, preview, first, jobsId }: { sect
                 <li key={j.id}>
                   <a href={j.href} className="group relative flex h-full flex-col gap-5 overflow-hidden rounded-3xl border border-neutral-200 bg-white p-6 transition duration-200 hover:-translate-y-1 hover:border-[var(--c)] hover:shadow-xl">
                     <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-[var(--c)] opacity-0 transition group-hover:opacity-100" />
+                    {j.draft && <span className="self-start rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-950">Entwurf – nur in der Vorschau sichtbar</span>}
                     <h3 className="text-xl font-bold leading-snug">{j.title}</h3>
                     <ul className="flex flex-wrap gap-2 text-sm">
                       {j.location && <li className="inline-flex items-center gap-1.5 rounded-full px-3 py-1" style={{ background: tint(12) }}><MapPin className="h-4 w-4" aria-hidden="true" />{j.location}</li>}
