@@ -9,7 +9,7 @@ import { ShareJob } from "@/components/jobs/ShareJob";
 const dateFmt = new Intl.DateTimeFormat("de-DE", { dateStyle: "long", timeZone: "Europe/Berlin" });
 
 /** Where the job page is shown: on recrewted / a job board, or inside a customer's career page (its branding). */
-export type JobContext = { career?: { slug: string; name: string } };
+export type JobContext = { career?: { slug: string; name: string; /** Hero image of the career page, if any. */ image?: string | null } };
 
 /** Path of a job in this context: /jobs/<slug> or /karriere/<company>/stellen/<slug>. */
 export const jobHref = (j: PublicJob, ctx: JobContext) => (ctx.career ? `/karriere/${ctx.career.slug}/stellen/${jobPath(j).slice("/jobs/".length)}` : jobPath(j));
@@ -58,9 +58,24 @@ export function JobView({ job, similar, jsonLd, applyHref, ctx }: Props) {
       {jsonLd.posting && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jobPostingJsonLd(job, home.base)) }} />}
       {!career && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbJsonLd([{ name: "Jobs", path: "/jobs" }, { name: job.title, path: canonical }], home.base)) }} />}
       <section className="night-surface relative -mt-[76px] overflow-hidden bg-night pt-[76px] text-white">
-        <div aria-hidden="true" className="hero-glow absolute inset-0 opacity-70" />
-        <div aria-hidden="true" className="grid-lines absolute inset-0" />
-        {job.employer?.color && (
+        {career ? (
+          // Career page: its hero image under a dark gradient (as on the career page), else the customer's colour.
+          career.image ? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element -- career page images may come from any https host */}
+              <img src={career.image} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/65 to-black/40 md:bg-gradient-to-r md:from-black/85 md:via-black/65 md:to-black/30" />
+            </>
+          ) : (
+            <div aria-hidden="true" className="absolute inset-0" style={{ background: "linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 45%, black))" }} />
+          )
+        ) : (
+          <>
+            <div aria-hidden="true" className="hero-glow absolute inset-0 opacity-70" />
+            <div aria-hidden="true" className="grid-lines absolute inset-0" />
+          </>
+        )}
+        {!career && job.employer?.color && (
           <div aria-hidden="true" className="absolute -top-24 right-0 h-72 w-72 rounded-full opacity-30 blur-3xl" style={{ backgroundColor: job.employer.color }} />
         )}
         <div className="relative mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-10 pb-14 md:pt-14">

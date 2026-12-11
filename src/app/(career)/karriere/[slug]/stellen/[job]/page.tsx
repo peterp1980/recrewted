@@ -28,7 +28,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CareerJobPage({ params, searchParams }: Props) {
   const [{ slug, job: jobSlug }, sp] = await Promise.all([params, searchParams]);
   const { page, job } = await careerJob(slug, jobSlug);
-  const ctx = { career: { slug: page.slug, name: page.name } };
+  const hero = page.doc.sections.find((s) => s.type === "hero" && s.visible)?.data as { imageUrl?: string | null } | undefined;
+  const ctx = { career: { slug: page.slug, name: page.name, image: hero?.imageUrl ?? null } };
   const own = jobHref(job, ctx);
   if (`/karriere/${slug}/stellen/${jobSlug}` !== own) permanentRedirect(own);
   const similar = await similarJobs(job, 3, (j: PublicJob) => j.organizationId === job.organizationId).catch(() => [] as PublicJob[]);
