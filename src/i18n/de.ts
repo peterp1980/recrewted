@@ -413,7 +413,7 @@ export const de = {
     knockout: "Ausschlussgrund",
     noAnswers: "Keine Fragen beantwortet.",
     cv: "Lebenslauf öffnen",
-    cvHint: "Der Link gilt 5 Minuten.",
+    cvHint: "Öffnet in einem neuen Fenster.",
     noCv: "Kein Lebenslauf hochgeladen.",
     talentPool: "Talentpool: Einwilligung erteilt",
     statusTitle: "Status",

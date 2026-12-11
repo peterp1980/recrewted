@@ -13,7 +13,6 @@ import { requireAccess } from "@/lib/auth/session";
 import { loadScorecard } from "@/lib/scorecard/load";
 import { RATING_LABELS, scoreText } from "@/lib/scorecard/ratings";
 import { suggestedRating, toRatingMap, type QuestionKind } from "@/lib/screening/rules";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/vacancies/paths";
 import { Notice } from "@/components/Notice";
@@ -50,11 +49,8 @@ export default async function ApplicationPage({ params, searchParams }: Props) {
   await logRead(session.userId, "candidates", [app.candidate_id], "application_detail");
   await logRead(session.userId, "applications", [app.id], "application_detail");
 
-  let cvUrl: string | null = null;
-  if (app.cv_storage_path) {
-    const { data } = await createAdminClient().storage.from("cvs").createSignedUrl(app.cv_storage_path, 300);
-    cvUrl = data?.signedUrl ?? null;
-  }
+  // The CV opens through /api/cv/<id>: the storage link is made on click, so the link on the page never expires.
+  const cvUrl: string | null = app.cv_storage_path ? `/api/cv/${app.id}` : null;
 
   const knockouts = Array.isArray(app.knockout_reasons) ? (app.knockout_reasons as string[]) : [];
   const sortedAnswers = [...(answers ?? [])].sort((a, b) => (a.screening_questions?.position ?? 0) - (b.screening_questions?.position ?? 0));

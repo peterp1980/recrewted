@@ -10,7 +10,6 @@ import { getMessages } from "@/i18n";
 import { logRead } from "@/lib/audit";
 import { requireAccess } from "@/lib/auth/session";
 import { loadScorecard } from "@/lib/scorecard/load";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/vacancies/paths";
 import { Notice } from "@/components/Notice";
@@ -49,11 +48,8 @@ export default async function PortalApplicationPage({ params, searchParams }: Pr
   await logRead(session.userId, "candidates", [app.candidate_id], "portal_candidate");
   await logRead(session.userId, "scorecard_ratings", [id], "portal_candidate");
 
-  let cvUrl: string | null = null;
-  if (app.cv_storage_path && app.candidates) {
-    const { data } = await createAdminClient().storage.from("cvs").createSignedUrl(app.cv_storage_path, 300);
-    cvUrl = data?.signedUrl ?? null;
-  }
+  // The CV opens through /api/cv/<id>: the storage link is made on click, so the link on the page never expires.
+  const cvUrl: string | null = app.cv_storage_path && app.candidates ? `/api/cv/${app.id}` : null;
   // Blind review: without visible identity (RLS) the candidate appears under a pseudonym, without contact and CV.
   const c = app.candidates;
   const { data: siblings } = await supabase.from("applications").select("id, shortlisted_at").eq("vacancy_id", app.vacancy_id);
