@@ -6,14 +6,14 @@ import { MAX_CV_BYTES } from "@/lib/apply/parse";
 import type { ScreeningQuestion } from "@/lib/screening/rules";
 import { prepareCvUpload, submitApplication, type ApplyState } from "./actions";
 
-type Props = { slug: string; questions: ScreeningQuestion[]; utm: Record<string, string>; tone: Tone };
+type Props = { slug: string; questions: ScreeningQuestion[]; utm: Record<string, string>; tone: Tone; career?: string };
 type Upload = { state: "idle" | "uploading" | "done" | "error"; path: string; name: string };
 
 const input = "w-full rounded-lg border border-neutral-300 px-3 py-3 text-base";
 const initial: ApplyState = { errors: [], missingQuestions: [], values: {} };
 
 /** Mobile-first short application. Keeps typed values when the server reports an error. */
-export function ApplyForm({ slug, questions, utm, tone }: Props) {
+export function ApplyForm({ slug, questions, utm, tone, career }: Props) {
   const t = applyMessages(tone);
   const [state, action, pending] = useActionState(submitApplication, initial);
   const [upload, setUpload] = useState<Upload>({ state: "idle", path: "", name: "" });
@@ -65,6 +65,7 @@ export function ApplyForm({ slug, questions, utm, tone }: Props) {
         </div>
       )}
       <input type="hidden" name="slug" value={slug} />
+      {career && <input type="hidden" name="career" value={career} />}
       {Object.entries(utm).map(([k, val]) => <input key={k} type="hidden" name={k} value={val} />)}
       <div aria-hidden="true" className="hidden">
         <label>Website <input name="website" tabIndex={-1} autoComplete="off" /></label>

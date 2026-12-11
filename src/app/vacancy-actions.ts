@@ -128,6 +128,63 @@ export async function addQuestion(formData: FormData) {
   redirect(`${path}?q=${error ? "error" : "saved"}#fragen`);
 }
 
+/**
+ * Staff only: changes an existing question. Text, required/recommended, exclusion rule and the scorecard link
+ * can always change; type and options only while nobody has answered (answers would no longer fit).
+ */
+export async function updateQuestion(formData: FormData) {
+  const session = await signedIn();
+  if (!isStaff(session.role)) redirect("/");
+  const vacancyId = String(formData.get("vacancyId") ?? "");
+  const questionId = String(formData.get("questionId") ?? "");
+  if (!isUuid(vacancyId) || !isUuid(questionId)) redirect("/admin");
+  const path = vacancyPath(session.role, vacancyId);
+  const q = parseQuestionForm(formData);
+  if (!q) redirect(`${path}?q=invalid#fragen`);
+  if (findAggIssues([q.question, ...(q.options ?? [])].join(" ")).length) redirect(`${path}?q=agg#fragen`);
+  const supabase = await createClient();
+  const { data: before } = await supabase.from("screening_questions").select("kind, options").eq("id", questionId).eq("vacancy_id", vacancyId).maybeSingle();
+  if (!before) redirect(`${path}?q=error#fragen`);
+  const shapeChanged = before.kind !== q.kind || JSON.stringify(before.options ?? null) !== JSON.stringify(q.options ?? null);
+  if (shapeChanged) {
+    const { count: answered } = await supabase.from("screening_answers").select("question_id", { count: "exact", head: true }).eq("question_id", questionId);
+    if ((answered ?? 0) > 0) redirect(`${path}?q=answeredShape#fragen`);
+  }
+  const { error } = await supabase.from("screening_questions").update({
+    question: q.question, kind: q.kind, options: q.options, knockout_rule: q.knockoutRule,
+    required: q.required, criterion_id: q.criterionId, rating_map: q.ratingMap,
+  }).eq("id", questionId).eq("vacancy_id", vacancyId);
+  revalidatePath(path);
+  redirect(`${path}?q=${error ? "error" : "updated"}#fragen`);
+}
+
+/** Staff only: moves a question one place up or down. */
+export async function moveQuestion(formData: FormData) {
+  const session = await signedIn();
+  if (!isStaff(session.role)) redirect("/");
+  const vacancyId = String(formData.get("vacancyId") ?? "");
+  const questionId = String(formData.get("questionId") ?? "");
+  if (!isUuid(vacancyId) || !isUuid(questionId)) redirect("/admin");
+  const path = vacancyPath(session.role, vacancyId);
+  const supabase = await createClient();
+  const { data: list } = await supabase.from("screening_questions").select("id, position").eq("vacancy_id", vacancyId).order("position");
+  const i = (list ?? []).findIndex((x) => x.id === questionId);
+  const j = formData.get("dir") === "up" ? i - 1 : i + 1;
+  if (!list || i < 0 || j < 0 || j >= list.length) redirect(`${path}#fragen`);
+  // Positions renumbered 1..n in the new order. (vacancy_id, position) is unique, so first park all
+  // questions on negative positions, then set the final ones.
+  const order = list.map((x) => x.id);
+  [order[i], order[j]] = [order[j], order[i]];
+  let failed = false;
+  for (const pass of [-1, 1]) {
+    for (const [k, id] of order.entries()) {
+      failed ||= Boolean((await supabase.from("screening_questions").update({ position: pass * (k + 1) }).eq("id", id)).error);
+    }
+  }
+  revalidatePath(path);
+  redirect(`${path}${failed ? "?q=error" : ""}#fragen`);
+}
+
 export async function removeQuestion(formData: FormData) {
   const session = await signedIn();
   if (!isStaff(session.role)) redirect("/");

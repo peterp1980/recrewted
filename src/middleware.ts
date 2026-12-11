@@ -50,6 +50,13 @@ export async function middleware(request: NextRequest) {
       url.pathname = `/karriere/${slug}/impressum`;
       return NextResponse.rewrite(url);
     }
+    // Job pages and the application keep the customer's branding on its domain.
+    const job = path.match(/^\/jobs\/([a-z0-9-]+)(\/bewerben(?:\/danke)?)?\/?$/);
+    if (job) {
+      const url = request.nextUrl.clone();
+      url.pathname = `/karriere/${slug}/stellen/${job[1]}${job[2] ?? ""}`;
+      return NextResponse.rewrite(url);
+    }
     // Internal areas stay on recrewted's own domain.
     if (path.startsWith("/admin") || path.startsWith("/portal") || path.startsWith("/login") || path.startsWith("/vorschau")) {
       return NextResponse.redirect(new URL(path, siteUrl()));

@@ -11,7 +11,7 @@ export function RefLinks() {
   useEffect(() => {
     const ref = refParam(new URLSearchParams(window.location.search).get(REF_PARAM));
     if (!ref) return;
-    document.querySelectorAll<HTMLAnchorElement>('a[href^="/jobs/"]').forEach((a) => {
+    document.querySelectorAll<HTMLAnchorElement>('a[href^="/jobs/"], a[href*="/stellen/"]').forEach((a) => {
       a.setAttribute("href", withRef(a.getAttribute("href") ?? "", ref));
     });
   }, []);

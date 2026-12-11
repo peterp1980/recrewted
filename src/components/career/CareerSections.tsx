@@ -10,6 +10,8 @@ import { VideoConsent } from "./VideoConsent";
 
 export type JobCard = { id: string; title: string; href: string; location: string | null; type: string | null; salary: string | null; /** Editor preview only: not live yet. */ draft?: boolean };
 type Props = {
+  /** The customer's imprint (its career page), not recrewted's. */
+  imprintHref?: string;
   doc: CareerDocument;
   name: string;
   website: string | null;
@@ -29,7 +31,7 @@ function Title({ children, id }: { children: React.ReactNode; id?: string }) {
   return children ? <h2 id={id} className="text-3xl font-extrabold sm:text-4xl">{children}</h2> : null;
 }
 
-export function CareerSections({ doc, name, website, color, tone, jobs, preview = false }: Props) {
+export function CareerSections({ doc, name, website, color, tone, jobs, preview = false, imprintHref = "/impressum" }: Props) {
   const t = getMessages().careers;
   const c = color ?? "#0a7f8c";
   const visible = doc.sections.filter((s) => s.visible);
@@ -58,7 +60,7 @@ export function CareerSections({ doc, name, website, color, tone, jobs, preview 
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-muted">
           <span>{website ? <a href={website} rel="noopener" className="underline">{name}</a> : name} · {t.poweredBy}</span>
           <nav aria-label="Rechtliches" className="flex gap-4">
-            <a href="/impressum" className="hover:text-ink">Impressum</a>
+            <a href={imprintHref} className="hover:text-ink">Impressum</a>
             <a href="/datenschutz" className="hover:text-ink">Datenschutz</a>
           </nav>
         </div>

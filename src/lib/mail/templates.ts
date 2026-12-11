@@ -7,7 +7,7 @@ import { salaryText } from "@/lib/jobs/format";
 
 export type MailTemplate = "application_received" | "knockout_rejection" | "invite_interview" | "rejection" | "question" | "data_request" | "assessment_invite" | "profile_link" | "job_alert" | "status_update" | "weekly_report" | "pool_invite" | "team_mention" | "team_shortlist" | "vacancy_request"
   | "booking_invite" | "interview_booked" | "interview_cancelled" | "interview_reminder" | "team_booking"
-  | "feedback_reminder" | "candidate_survey" | "team_withdrawn" | "feedback_answer";
+  | "feedback_reminder" | "candidate_survey" | "team_withdrawn" | "feedback_answer" | "staff_new_application";
 
 export type MailData = {
   firstName: string;
@@ -174,6 +174,10 @@ const TEMPLATES: Record<MailTemplate, (d: MailData) => { subject: string; text: 
   team_shortlist: (d) => ({
     subject: `Neue Kandidaten für Sie: ${d.jobTitle}`,
     text: `Hallo${d.firstName ? ` ${d.firstName}` : ""},\n\nfür die Stelle ${d.jobTitle} haben wir neue vorqualifizierte Kandidaten auf die Shortlist gesetzt. Bewertungsbogen und Unterlagen liegen im Portal:\n${siteUrl()}/portal/vacancies/${d.vacancyId ?? ""}\n\nEin kurzes Feedback (Kennenlernen oder passt nicht, mit einem Satz Begründung) hilft uns, die nächsten Vorschläge noch genauer zu machen.\n\nViele Grüße\nrecrewted`,
+  }),
+  staff_new_application: (d) => ({
+    subject: `Neue Bewerbung: ${d.jobTitle}${d.organization ? ` (${d.organization})` : ""}`,
+    text: `Hallo${d.firstName ? ` ${d.firstName}` : ""},\n\nfür ${d.jobTitle}${d.organization ? ` bei ${d.organization}` : ""} ist eine neue Bewerbung eingegangen. Bitte in den nächsten zwei Tagen sichten, damit niemand ohne Antwort bleibt:\n${siteUrl()}/admin/vacancies/${d.vacancyId ?? ""}/pipeline\n\nrecrewted`,
   }),
   vacancy_request: (d) => ({
     subject: `Neue Vakanz angefragt: ${d.jobTitle} (${d.organization ?? ""})`,

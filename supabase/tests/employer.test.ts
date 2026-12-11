@@ -36,6 +36,21 @@ beforeAll(async () => {
 });
 afterAll(async () => db?.end());
 
+describe("new application notice (0039)", () => {
+  it("mails the recruiting team once per vacancy, not the customer, and not for knockouts", async () => {
+    // beforeAll inserted two applications for the same vacancy: one mail to the recruiter, none to the customer.
+    const m = await mails("staff_new_application");
+    expect(m.map((x) => x.to_email)).toEqual(["rec@recrewted.de"]);
+    expect(m[0].data).toMatchObject({ organization: "Kunde", jobTitle: "Busfahrer", vacancyId: VAC });
+    await db.query("delete from mail_outbox where template = 'staff_new_application'");
+    const cand = "40000000-0000-0000-0000-000000000009";
+    await db.query("insert into candidates (id, first_name, last_name, email) values ($1, 'Kim', 'Knock', 'k9@example.org')", [cand]);
+    await db.query("insert into applications (vacancy_id, candidate_id, status) values ($1, $2, 'knockout_failed')", [VAC, cand]);
+    expect(await mails("staff_new_application")).toEqual([]);
+    await db.query("delete from applications where candidate_id = $1", [cand]);
+  });
+});
+
 describe("team roles", () => {
   it("lets viewers read but not change vacancies or the career page", async () => {
     await asUser(db, VIEWER, async (c) => {

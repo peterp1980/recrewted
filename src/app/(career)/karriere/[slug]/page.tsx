@@ -50,7 +50,7 @@ export default async function CareerPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
-      <CareerSections doc={page.doc} name={page.name} website={page.website} color={page.brandColor} tone={page.tone} jobs={jobCards(page.jobs)} />
+      <CareerSections doc={page.doc} name={page.name} website={page.website} color={page.brandColor} tone={page.tone} jobs={jobCards(page.jobs, "", page.slug)} imprintHref={`/karriere/${page.slug}/impressum`} />
       <RefLinks />
     </>
   );

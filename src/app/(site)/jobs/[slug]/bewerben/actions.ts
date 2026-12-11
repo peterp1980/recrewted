@@ -185,5 +185,8 @@ export async function submitApplication(_prev: ApplyState, form: FormData): Prom
   // Send the confirmation right away, after the response is on its way.
   after(() => processDueMails(5).catch((e) => console.error("mail processing failed", e)));
   const q = new URLSearchParams({ ...(value.email ? {} : { tel: "1" }), ...(job.tone === "du" ? { du: "1" } : {}), ...(testToken ? { test: testToken } : {}) }).toString();
-  redirect(`${jobPath(job)}/bewerben/danke${q ? `?${q}` : ""}`);
+  // Applied from a career page: the thank-you page stays in the customer's branding (only its own career page).
+  const career = String(form.get("career") ?? "");
+  const base = career && job.employer?.slug === career ? `/karriere/${career}/stellen/${jobPath(job).slice("/jobs/".length)}` : jobPath(job);
+  redirect(`${base}/bewerben/danke${q ? `?${q}` : ""}`);
 }
